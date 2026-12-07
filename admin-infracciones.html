@@ -1,0 +1,670 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101f32">
+  <title>Gestión de infracciones | CECyTO Vial</title>
+
+  <style>
+    :root {
+      --marino: #101f32;
+      --azul: #087fce;
+      --azul-oscuro: #003b75;
+      --turquesa: #40e0d0;
+      --fondo: #f2f7fc;
+      --borde: #dce7f0;
+      --texto: #263747;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    header {
+      padding: 14px 5%;
+      background: var(--marino);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .marca img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .marca span {
+      color: var(--turquesa);
+    }
+
+    .boton {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 7px;
+      background: var(--azul);
+      color: white;
+      font-weight: bold;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .boton:hover {
+      background: #0067ad;
+    }
+
+    .contenedor {
+      width: min(1100px, 94%);
+      margin: 30px auto;
+    }
+
+    .encabezado {
+      margin-bottom: 25px;
+    }
+
+    .encabezado h1 {
+      color: var(--azul-oscuro);
+      font-size: 29px;
+      margin-bottom: 7px;
+    }
+
+    .encabezado p {
+      color: #718397;
+      font-size: 14px;
+    }
+
+    .tarjeta {
+      padding: 25px;
+      margin-bottom: 23px;
+      background: white;
+      border: 1px solid var(--borde);
+      border-radius: 13px;
+      box-shadow: 0 4px 18px #173c5b09;
+    }
+
+    .tarjeta h2 {
+      margin-bottom: 18px;
+      color: var(--azul-oscuro);
+      font-size: 20px;
+    }
+
+    .formulario {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .campo.completo {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: #344c60;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd9e6;
+      border-radius: 8px;
+      outline: none;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3px #087fce20;
+    }
+
+    .acciones-formulario {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .secundario {
+      background: #64778a;
+    }
+
+    .secundario:hover {
+      background: #4c5f72;
+    }
+
+    .tabla-contenedor {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 13px 11px;
+      border-bottom: 1px solid var(--borde);
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: #eaf5fc;
+      color: var(--azul-oscuro);
+    }
+
+    .boton-editar {
+      background: #087fce;
+      margin-right: 5px;
+    }
+
+    .boton-eliminar {
+      background: #b93838;
+    }
+
+    .boton-eliminar:hover {
+      background: #922626;
+    }
+
+    .mensaje {
+      display: none;
+      padding: 13px;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .mensaje.visible {
+      display: block;
+    }
+
+    .mensaje.error {
+      background: #ffe8e8;
+      color: #a32626;
+    }
+
+    .mensaje.exito {
+      background: #e1f6e9;
+      color: #17643c;
+    }
+
+    .vacio {
+      padding: 20px;
+      background: #f3f8fc;
+      border-radius: 8px;
+      color: #718397;
+      text-align: center;
+    }
+
+    .regresar {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: var(--azul);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    @media(max-width: 600px) {
+      .formulario {
+        grid-template-columns: 1fr;
+      }
+
+      .campo.completo,
+      .acciones-formulario {
+        grid-column: auto;
+      }
+
+      .tarjeta {
+        padding: 18px;
+      }
+
+      .encabezado h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="marca">
+      <img src="logo cecyto.jpeg" alt="Logo CECyTO Vial">
+      <div>CECyTO <span>Vial</span></div>
+    </div>
+
+    <a href="admin-panel.html" class="boton">
+      Volver al panel
+    </a>
+  </header>
+
+  <main class="contenedor">
+
+    <a href="admin-panel.html" class="regresar">
+      ← Regresar a administración
+    </a>
+
+    <section class="encabezado">
+      <h1>Gestión de infracciones</h1>
+      <p>Registra, consulta, modifica y administra el catálogo de infracciones.</p>
+    </section>
+
+    <div id="mensaje" class="mensaje" role="status"></div>
+
+    <section class="tarjeta">
+
+      <h2 id="tituloFormulario">Registrar nueva infracción</h2>
+
+      <form id="formularioInfraccion" class="formulario">
+
+        <div class="campo">
+          <label for="codigo">Código de infracción</label>
+          <input
+            type="text"
+            id="codigo"
+            maxlength="30"
+            placeholder="Ej. INF-001"
+            required
+          >
+        </div>
+
+        <div class="campo">
+          <label for="nombre">Nombre de la infracción</label>
+          <input
+            type="text"
+            id="nombre"
+            maxlength="150"
+            placeholder="Ej. Exceso de velocidad"
+            required
+          >
+        </div>
+
+        <div class="campo completo">
+          <label for="descripcion">Descripción</label>
+          <textarea
+            id="descripcion"
+            placeholder="Describe en qué consiste la infracción..."
+          ></textarea>
+        </div>
+
+        <div class="campo">
+          <label for="monto">Monto sugerido (MXN)</label>
+          <input
+            type="number"
+            id="monto"
+            min="0"
+            step="0.01"
+            placeholder="Ej. 500"
+            required
+          >
+        </div>
+
+        <div class="acciones-formulario">
+          <button type="submit" class="boton" id="guardar">
+            Registrar infracción
+          </button>
+
+          <button
+            type="button"
+            class="boton secundario"
+            id="cancelarEdicion"
+            hidden
+          >
+            Cancelar edición
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <section class="tarjeta">
+
+      <h2>Catálogo de infracciones</h2>
+
+      <div class="tabla-contenedor" id="contenedorTabla">
+        <p class="vacio">Cargando infracciones...</p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
+  <script>
+    const supabase = window.cecytoSupabase;
+
+    const formulario = document.getElementById("formularioInfraccion");
+    const codigo = document.getElementById("codigo");
+    const nombre = document.getElementById("nombre");
+    const descripcion = document.getElementById("descripcion");
+    const monto = document.getElementById("monto");
+
+    const guardar = document.getElementById("guardar");
+    const cancelarEdicion = document.getElementById("cancelarEdicion");
+    const tituloFormulario = document.getElementById("tituloFormulario");
+    const contenedorTabla = document.getElementById("contenedorTabla");
+    const mensaje = document.getElementById("mensaje");
+
+    let infraccionEditando = null;
+    let listaInfracciones = [];
+
+    function mostrarMensaje(texto, tipo) {
+      mensaje.textContent = texto;
+      mensaje.className = "mensaje visible " + tipo;
+    }
+
+    function ocultarMensaje() {
+      mensaje.textContent = "";
+      mensaje.className = "mensaje";
+    }
+
+    function limpiarFormulario() {
+      formulario.reset();
+      infraccionEditando = null;
+
+      tituloFormulario.textContent = "Registrar nueva infracción";
+      guardar.textContent = "Registrar infracción";
+      cancelarEdicion.hidden = true;
+    }
+
+    function crearCelda(texto) {
+      const celda = document.createElement("td");
+      celda.textContent =
+        texto === null || texto === undefined || texto === ""
+          ? "—"
+          : String(texto);
+      return celda;
+    }
+
+    async function verificarAdministrador() {
+      if (!supabase) {
+        throw new Error("No se pudo conectar con Supabase.");
+      }
+
+      const { data, error } = await supabase.auth.getUser();
+
+      if (error || !data.user) {
+        window.location.replace("admin-login.html");
+        return false;
+      }
+
+      const { data: perfil, error: perfilError } = await supabase
+        .from("perfiles")
+        .select("rol")
+        .eq("id", data.user.id)
+        .single();
+
+      if (perfilError || !perfil || perfil.rol !== "administrador") {
+        await supabase.auth.signOut();
+        window.location.replace("admin-login.html");
+        return false;
+      }
+
+      return true;
+    }
+
+    async function cargarInfracciones() {
+      const { data, error } = await supabase
+        .from("infracciones")
+        .select("id, codigo, nombre, descripcion, monto_sugerido, fecha_creacion")
+        .order("fecha_creacion", { ascending: false });
+
+      if (error) throw error;
+
+      listaInfracciones = data || [];
+      dibujarTabla();
+    }
+
+    function dibujarTabla() {
+      contenedorTabla.replaceChildren();
+
+      if (listaInfracciones.length === 0) {
+        const vacio = document.createElement("p");
+        vacio.className = "vacio";
+        vacio.textContent = "Todavía no hay infracciones registradas.";
+        contenedorTabla.appendChild(vacio);
+        return;
+      }
+
+      const tabla = document.createElement("table");
+      const encabezado = document.createElement("thead");
+      const filaEncabezado = document.createElement("tr");
+
+      [
+        "Código",
+        "Nombre",
+        "Descripción",
+        "Monto sugerido",
+        "Acciones"
+      ].forEach(texto => {
+        const th = document.createElement("th");
+        th.textContent = texto;
+        filaEncabezado.appendChild(th);
+      });
+
+      encabezado.appendChild(filaEncabezado);
+
+      const cuerpo = document.createElement("tbody");
+
+      listaInfracciones.forEach(infraccion => {
+        const fila = document.createElement("tr");
+
+        fila.appendChild(crearCelda(infraccion.codigo));
+        fila.appendChild(crearCelda(infraccion.nombre));
+        fila.appendChild(crearCelda(infraccion.descripcion));
+
+        fila.appendChild(crearCelda(
+          Number(infraccion.monto_sugerido || 0).toLocaleString("es-MX", {
+            style: "currency",
+            currency: "MXN"
+          })
+        ));
+
+        const acciones = document.createElement("td");
+
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.className = "boton boton-editar";
+        editar.textContent = "Editar";
+        editar.addEventListener("click", () => editarInfraccion(infraccion));
+
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "boton boton-eliminar";
+        eliminar.textContent = "Eliminar";
+        eliminar.addEventListener("click", () => eliminarInfraccion(infraccion));
+
+        acciones.append(editar, eliminar);
+        fila.appendChild(acciones);
+
+        cuerpo.appendChild(fila);
+      });
+
+      tabla.append(encabezado, cuerpo);
+      contenedorTabla.appendChild(tabla);
+    }
+
+    function editarInfraccion(infraccion) {
+      infraccionEditando = infraccion.id;
+
+      codigo.value = infraccion.codigo || "";
+      nombre.value = infraccion.nombre || "";
+      descripcion.value = infraccion.descripcion || "";
+      monto.value = infraccion.monto_sugerido ?? "";
+
+      tituloFormulario.textContent = "Editar infracción";
+      guardar.textContent = "Guardar cambios";
+      cancelarEdicion.hidden = false;
+
+      ocultarMensaje();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function eliminarInfraccion(infraccion) {
+      const confirmar = confirm(
+        "¿Seguro que deseas eliminar la infracción " +
+        infraccion.codigo + "?\n\n" +
+        "Si ya está relacionada con una multa, la base de datos podría impedir su eliminación."
+      );
+
+      if (!confirmar) return;
+
+      try {
+        const { error } = await supabase
+          .from("infracciones")
+          .delete()
+          .eq("id", infraccion.id);
+
+        if (error) throw error;
+
+        mostrarMensaje("La infracción se eliminó correctamente.", "exito");
+        await cargarInfracciones();
+
+      } catch (error) {
+        console.error(error);
+
+        mostrarMensaje(
+          "No se pudo eliminar. Comprueba si esta infracción ya está relacionada con alguna multa.",
+          "error"
+        );
+      }
+    }
+
+    formulario.addEventListener("submit", async function(event) {
+      event.preventDefault();
+      ocultarMensaje();
+
+      const registro = {
+        codigo: codigo.value.trim().toUpperCase(),
+        nombre: nombre.value.trim(),
+        descripcion: descripcion.value.trim(),
+        monto_sugerido: Number(monto.value)
+      };
+
+      if (
+        !registro.codigo ||
+        !registro.nombre ||
+        !Number.isFinite(registro.monto_sugerido) ||
+        registro.monto_sugerido < 0
+      ) {
+        mostrarMensaje("Revisa los datos del formulario.", "error");
+        return;
+      }
+
+      guardar.disabled = true;
+      guardar.textContent = "Guardando...";
+
+      try {
+        let resultado;
+
+        if (infraccionEditando) {
+          resultado = await supabase
+            .from("infracciones")
+            .update(registro)
+            .eq("id", infraccionEditando);
+        } else {
+          resultado = await supabase
+            .from("infracciones")
+            .insert(registro);
+        }
+
+        if (resultado.error) throw resultado.error;
+
+        mostrarMensaje(
+          infraccionEditando
+            ? "Los cambios se guardaron correctamente."
+            : "La infracción se registró correctamente.",
+          "exito"
+        );
+
+        limpiarFormulario();
+        await cargarInfracciones();
+
+      } catch (error) {
+        console.error(error);
+
+        mostrarMensaje(
+          "No se pudo guardar. Comprueba que el código no esté repetido y que tengas permisos de administrador.",
+          "error"
+        );
+
+      } finally {
+        guardar.disabled = false;
+
+        if (!infraccionEditando) {
+          guardar.textContent = "Registrar infracción";
+        } else {
+          guardar.textContent = "Guardar cambios";
+        }
+      }
+    });
+
+    cancelarEdicion.addEventListener("click", function() {
+      limpiarFormulario();
+      ocultarMensaje();
+    });
+
+    async function iniciar() {
+      try {
+        const autorizado = await verificarAdministrador();
+
+        if (!autorizado) return;
+
+        await cargarInfracciones();
+
+      } catch (error) {
+        console.error(error);
+        mostrarMensaje(
+          "No se pudo cargar el catálogo de infracciones.",
+          "error"
+        );
+      }
+    }
+
+    iniciar();
+  </script>
+
+</body>
+</html>

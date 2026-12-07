@@ -1,0 +1,776 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101f32">
+  <title>Gestión SEP | CECyTO Vial</title>
+
+  <style>
+    :root {
+      --marino: #101f32;
+      --azul: #087fce;
+      --azul-oscuro: #003b75;
+      --turquesa: #40e0d0;
+      --fondo: #f2f7fc;
+      --borde: #dce7f0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--fondo);
+      color: #263747;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    header {
+      padding: 14px 5%;
+      background: var(--marino);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .marca img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .marca span {
+      color: var(--turquesa);
+    }
+
+    .boton {
+      padding: 11px 15px;
+      border: none;
+      border-radius: 7px;
+      background: var(--azul);
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .boton:hover {
+      background: #0067ad;
+    }
+
+    .rojo {
+      background: #b93838;
+    }
+
+    .rojo:hover {
+      background: #922626;
+    }
+
+    .gris {
+      background: #64778a;
+    }
+
+    .gris:hover {
+      background: #4c5f72;
+    }
+
+    .contenedor {
+      width: min(1100px, 94%);
+      margin: 30px auto;
+    }
+
+    .encabezado {
+      margin-bottom: 24px;
+    }
+
+    .encabezado h1 {
+      color: var(--azul-oscuro);
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+
+    .encabezado p {
+      color: #718397;
+      font-size: 14px;
+    }
+
+    .tarjeta {
+      padding: 25px;
+      margin-bottom: 23px;
+      background: white;
+      border: 1px solid var(--borde);
+      border-radius: 13px;
+      box-shadow: 0 4px 18px #173c5b09;
+    }
+
+    .tarjeta h2 {
+      color: var(--azul-oscuro);
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .formulario {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .completo {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #344c60;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd9e6;
+      border-radius: 8px;
+      outline: none;
+      font: inherit;
+      font-size: 14px;
+      background: white;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3px #087fce20;
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    .acciones {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mensaje {
+      display: none;
+      padding: 13px;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .mensaje.visible {
+      display: block;
+    }
+
+    .mensaje.error {
+      background: #ffe8e8;
+      color: #a32626;
+    }
+
+    .mensaje.exito {
+      background: #e1f6e9;
+      color: #17643c;
+    }
+
+    .publicacion {
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      background: #fbfdff;
+    }
+
+    .publicacion h3 {
+      color: var(--azul-oscuro);
+      margin-bottom: 7px;
+    }
+
+    .publicacion p {
+      margin: 5px 0;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .etiqueta {
+      display: inline-block;
+      padding: 5px 9px;
+      margin: 5px 5px 8px 0;
+      border-radius: 20px;
+      background: #e5f3fc;
+      color: var(--azul-oscuro);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .acciones-publicacion {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 13px;
+    }
+
+    .acciones-publicacion a {
+      text-decoration: none;
+    }
+
+    .vacio {
+      padding: 20px;
+      background: #f3f8fc;
+      border-radius: 8px;
+      color: #718397;
+      text-align: center;
+    }
+
+    .regresar {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: var(--azul);
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    @media(max-width: 600px) {
+      .formulario {
+        grid-template-columns: 1fr;
+      }
+
+      .completo, .acciones {
+        grid-column: auto;
+      }
+
+      .tarjeta {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="marca">
+      <img src="logo cecyto.jpeg" alt="Logo CECyTO Vial">
+      <div>CECyTO <span>Vial</span></div>
+    </div>
+
+    <a href="admin-panel.html" class="boton">Volver al panel</a>
+  </header>
+
+  <main class="contenedor">
+
+    <a href="admin-panel.html" class="regresar">
+      ← Regresar a administración
+    </a>
+
+    <section class="encabezado">
+      <h1>Gestión de contenido SEP</h1>
+      <p>Administra documentos, materiales y publicaciones informativas.</p>
+    </section>
+
+    <div id="mensaje" class="mensaje" role="status"></div>
+
+    <section class="tarjeta">
+
+      <h2 id="tituloFormulario">Nueva publicación</h2>
+
+      <form id="formulario" class="formulario">
+
+        <div class="campo">
+          <label for="titulo">Título</label>
+          <input
+            type="text"
+            id="titulo"
+            maxlength="180"
+            placeholder="Título del documento"
+            required
+          >
+        </div>
+
+        <div class="campo">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" required>
+            <option value="">Selecciona una categoría</option>
+            <option value="Reglamentos">Reglamentos</option>
+            <option value="Educación vial">Educación vial</option>
+            <option value="Documentos SEP">Documentos SEP</option>
+            <option value="Material educativo">Material educativo</option>
+            <option value="Avisos">Avisos</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+
+        <div class="campo completo">
+          <label for="descripcion">Descripción</label>
+          <textarea
+            id="descripcion"
+            placeholder="Explica brevemente el contenido..."
+          ></textarea>
+        </div>
+
+        <div class="campo completo">
+          <label for="archivo">Archivo (PDF, Word o imagen)</label>
+          <input
+            type="file"
+            id="archivo"
+            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"
+          >
+          <small id="ayudaArchivo">
+            El archivo es opcional. Si editas una publicación, puedes conservar el archivo anterior.
+          </small>
+        </div>
+
+        <div class="campo completo">
+          <label for="enlace">Enlace oficial (opcional)</label>
+          <input
+            type="url"
+            id="enlace"
+            placeholder="https://www.gob.mx/..."
+          >
+        </div>
+
+        <div class="acciones">
+          <button type="submit" class="boton" id="guardar">
+            Publicar contenido
+          </button>
+
+          <button
+            type="button"
+            class="boton gris"
+            id="cancelar"
+            hidden
+          >
+            Cancelar edición
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Publicaciones registradas</h2>
+      <div id="listaPublicaciones">
+        <p class="vacio">Cargando publicaciones...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
+  <script>
+    const supabase = window.cecytoSupabase;
+    const BUCKET = "documentos-sep";
+
+    const formulario = document.getElementById("formulario");
+    const titulo = document.getElementById("titulo");
+    const categoria = document.getElementById("categoria");
+    const descripcion = document.getElementById("descripcion");
+    const archivo = document.getElementById("archivo");
+    const enlace = document.getElementById("enlace");
+
+    const guardar = document.getElementById("guardar");
+    const cancelar = document.getElementById("cancelar");
+    const tituloFormulario = document.getElementById("tituloFormulario");
+    const listaPublicaciones = document.getElementById("listaPublicaciones");
+    const mensaje = document.getElementById("mensaje");
+
+    let publicacionEditando = null;
+    let publicaciones = [];
+
+    function mostrarMensaje(texto, tipo) {
+      mensaje.textContent = texto;
+      mensaje.className = "mensaje visible " + tipo;
+    }
+
+    function ocultarMensaje() {
+      mensaje.textContent = "";
+      mensaje.className = "mensaje";
+    }
+
+    async function verificarAdministrador() {
+      if (!supabase) {
+        throw new Error("No se pudo conectar con Supabase.");
+      }
+
+      const { data, error } = await supabase.auth.getUser();
+
+      if (error || !data.user) {
+        window.location.replace("admin-login.html");
+        return null;
+      }
+
+      const { data: perfil, error: perfilError } = await supabase
+        .from("perfiles")
+        .select("id, rol")
+        .eq("id", data.user.id)
+        .single();
+
+      if (perfilError || !perfil || perfil.rol !== "administrador") {
+        await supabase.auth.signOut();
+        window.location.replace("admin-login.html");
+        return null;
+      }
+
+      return data.user;
+    }
+
+    function limpiarFormulario() {
+      formulario.reset();
+      publicacionEditando = null;
+      tituloFormulario.textContent = "Nueva publicación";
+      guardar.textContent = "Publicar contenido";
+      cancelar.hidden = true;
+    }
+
+    async function cargarPublicaciones() {
+      const { data, error } = await supabase
+        .from("sep_publicaciones")
+        .select("id, titulo, descripcion, categoria, archivo_url, enlace_oficial, publicado, fecha_publicacion")
+        .order("fecha_publicacion", { ascending: false });
+
+      if (error) throw error;
+
+      publicaciones = data || [];
+      dibujarPublicaciones();
+    }
+
+    function dibujarPublicaciones() {
+      listaPublicaciones.replaceChildren();
+
+      if (publicaciones.length === 0) {
+        const vacio = document.createElement("p");
+        vacio.className = "vacio";
+        vacio.textContent = "Todavía no hay publicaciones registradas.";
+        listaPublicaciones.appendChild(vacio);
+        return;
+      }
+
+      publicaciones.forEach(publicacion => {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "publicacion";
+
+        const encabezado = document.createElement("h3");
+        encabezado.textContent = publicacion.titulo;
+
+        const etiquetaCategoria = document.createElement("span");
+        etiquetaCategoria.className = "etiqueta";
+        etiquetaCategoria.textContent = publicacion.categoria || "Sin categoría";
+
+        const etiquetaEstado = document.createElement("span");
+        etiquetaEstado.className = "etiqueta";
+        etiquetaEstado.textContent = publicacion.publicado
+          ? "Visible al público"
+          : "Oculto";
+
+        const texto = document.createElement("p");
+        texto.textContent = publicacion.descripcion || "Sin descripción.";
+
+        const acciones = document.createElement("div");
+        acciones.className = "acciones-publicacion";
+
+        if (publicacion.archivo_url) {
+          const abrir = document.createElement("a");
+          abrir.className = "boton";
+          abrir.href = publicacion.archivo_url;
+          abrir.target = "_blank";
+          abrir.rel = "noopener noreferrer";
+          abrir.textContent = "Ver archivo";
+          acciones.appendChild(abrir);
+        }
+
+        if (publicacion.enlace_oficial) {
+          const oficial = document.createElement("a");
+          oficial.className = "boton gris";
+          oficial.href = publicacion.enlace_oficial;
+          oficial.target = "_blank";
+          oficial.rel = "noopener noreferrer";
+          oficial.textContent = "Enlace oficial";
+          acciones.appendChild(oficial);
+        }
+
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.className = "boton";
+        editar.textContent = "Editar";
+        editar.addEventListener("click", () => editarPublicacion(publicacion));
+
+        const visibilidad = document.createElement("button");
+        visibilidad.type = "button";
+        visibilidad.className = "boton gris";
+        visibilidad.textContent = publicacion.publicado
+          ? "Ocultar"
+          : "Publicar";
+
+        visibilidad.addEventListener("click", () =>
+          cambiarVisibilidad(publicacion)
+        );
+
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "boton rojo";
+        eliminar.textContent = "Eliminar";
+        eliminar.addEventListener("click", () =>
+          eliminarPublicacion(publicacion)
+        );
+
+        acciones.append(editar, visibilidad, eliminar);
+        tarjeta.append(encabezado, etiquetaCategoria, etiquetaEstado, texto, acciones);
+
+        listaPublicaciones.appendChild(tarjeta);
+      });
+    }
+
+    function editarPublicacion(publicacion) {
+      publicacionEditando = publicacion.id;
+
+      titulo.value = publicacion.titulo || "";
+      categoria.value = publicacion.categoria || "";
+      descripcion.value = publicacion.descripcion || "";
+      enlace.value = publicacion.enlace_oficial || "";
+      archivo.value = "";
+
+      tituloFormulario.textContent = "Editar publicación";
+      guardar.textContent = "Guardar cambios";
+      cancelar.hidden = false;
+
+      document.getElementById("ayudaArchivo").textContent =
+        "Selecciona un archivo solamente si deseas reemplazar el actual.";
+
+      ocultarMensaje();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function subirArchivo(file) {
+      const extension = file.name.split(".").pop().toLowerCase();
+
+      const nombreSeguro = crypto.randomUUID() + "." + extension;
+
+      const { error } = await supabase.storage
+        .from(BUCKET)
+        .upload(nombreSeguro, file, {
+          cacheControl: "3600",
+          upsert: false
+        });
+
+      if (error) throw error;
+
+      const { data } = supabase.storage
+        .from(BUCKET)
+        .getPublicUrl(nombreSeguro);
+
+      return data.publicUrl;
+    }
+
+    async function cambiarVisibilidad(publicacion) {
+      try {
+        const { error } = await supabase
+          .from("sep_publicaciones")
+          .update({ publicado: !publicacion.publicado })
+          .eq("id", publicacion.id);
+
+        if (error) throw error;
+
+        mostrarMensaje("Se actualizó la visibilidad de la publicación.", "exito");
+        await cargarPublicaciones();
+
+      } catch (error) {
+        console.error(error);
+        mostrarMensaje("No se pudo actualizar la publicación.", "error");
+      }
+    }
+
+    async function eliminarPublicacion(publicacion) {
+      const confirmar = confirm(
+        "¿Deseas eliminar la publicación \"" + publicacion.titulo + "\"?"
+      );
+
+      if (!confirmar) return;
+
+      try {
+        const { error } = await supabase
+          .from("sep_publicaciones")
+          .delete()
+          .eq("id", publicacion.id);
+
+        if (error) throw error;
+
+        // El archivo se conserva en Storage por ahora.
+        // Así evitamos borrar accidentalmente un documento compartido.
+
+        mostrarMensaje("La publicación se eliminó correctamente.", "exito");
+        await cargarPublicaciones();
+
+      } catch (error) {
+        console.error(error);
+        mostrarMensaje("No se pudo eliminar la publicación.", "error");
+      }
+    }
+
+    formulario.addEventListener("submit", async function(event) {
+      event.preventDefault();
+      ocultarMensaje();
+
+      const datos = {
+        titulo: titulo.value.trim(),
+        descripcion: descripcion.value.trim(),
+        categoria: categoria.value,
+        enlace_oficial: enlace.value.trim() || null
+      };
+
+      if (!datos.titulo || !datos.categoria) {
+        mostrarMensaje("Completa el título y la categoría.", "error");
+        return;
+      }
+
+      if (datos.enlace_oficial) {
+        try {
+          const url = new URL(datos.enlace_oficial);
+
+          if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("Enlace no válido.");
+          }
+        } catch {
+          mostrarMensaje("Escribe un enlace oficial válido.", "error");
+          return;
+        }
+      }
+
+      guardar.disabled = true;
+      guardar.textContent = "Guardando...";
+
+      try {
+        let archivoUrl = null;
+
+        if (archivo.files.length > 0) {
+          const file = archivo.files[0];
+
+          const extensionesPermitidas = [
+            "pdf", "doc", "docx", "jpg", "jpeg", "png", "webp"
+          ];
+
+          const extension = file.name.split(".").pop().toLowerCase();
+
+          if (!extensionesPermitidas.includes(extension)) {
+            throw new Error("Tipo de archivo no permitido.");
+          }
+
+          if (file.size > 10 * 1024 * 1024) {
+            throw new Error("El archivo no puede superar los 10 MB.");
+          }
+
+          archivoUrl = await subirArchivo(file);
+        }
+
+        let resultado;
+
+        if (publicacionEditando) {
+          const actual = publicaciones.find(
+            p => p.id === publicacionEditando
+          );
+
+          resultado = await supabase
+            .from("sep_publicaciones")
+            .update({
+              ...datos,
+              archivo_url: archivoUrl || actual.archivo_url
+            })
+            .eq("id", publicacionEditando);
+
+        } else {
+          resultado = await supabase
+            .from("sep_publicaciones")
+            .insert({
+              ...datos,
+              archivo_url: archivoUrl,
+              publicado: false
+            });
+        }
+
+        if (resultado.error) throw resultado.error;
+
+        mostrarMensaje(
+          publicacionEditando
+            ? "La publicación se actualizó correctamente."
+            : "La publicación se guardó como oculta. Puedes hacerla pública desde la lista.",
+          "exito"
+        );
+
+        limpiarFormulario();
+        document.getElementById("ayudaArchivo").textContent =
+          "El archivo es opcional. Si editas una publicación, puedes conservar el archivo anterior.";
+
+        await cargarPublicaciones();
+
+      } catch (error) {
+        console.error(error);
+        mostrarMensaje(
+          error.message || "No se pudo guardar el contenido.",
+          "error"
+        );
+
+      } finally {
+        guardar.disabled = false;
+        guardar.textContent = publicacionEditando
+          ? "Guardar cambios"
+          : "Publicar contenido";
+      }
+    });
+
+    cancelar.addEventListener("click", function() {
+      limpiarFormulario();
+      document.getElementById("ayudaArchivo").textContent =
+        "El archivo es opcional. Si editas una publicación, puedes conservar el archivo anterior.";
+      ocultarMensaje();
+    });
+
+    async function iniciar() {
+      try {
+        const usuario = await verificarAdministrador();
+
+        if (!usuario) return;
+
+        await cargarPublicaciones();
+
+      } catch (error) {
+        console.error(error);
+        mostrarMensaje(
+          "No se pudo cargar el contenido SEP. Revisa los permisos de Supabase.",
+          "error"
+        );
+      }
+    }
+
+    iniciar();
+  </script>
+
+</body>
+</html>

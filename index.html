@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101f32">
+  <meta name="description" content="CECyTO Vial - Plataforma de educación y seguridad vial.">
+
+  <title>CECyTO Vial | Inicio</title>
+
+  <style>
+    :root {
+      --marino: #101f32;
+      --azul: #087fce;
+      --azul-oscuro: #003b75;
+      --turquesa: #40e0d0;
+      --blanco: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--marino);
+    }
+
+    /* PORTADA */
+
+    .portada {
+      position: relative;
+      isolation: isolate;
+      min-height: 100vh;
+      padding: 35px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background-image:
+        linear-gradient(
+          110deg,
+          rgba(7, 24, 44, 0.72),
+          rgba(0, 48, 110, 0.48)
+        ),
+        url("fondo v.jpeg");
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-color: #18344e;
+    }
+
+    .contenido {
+      width: 100%;
+      max-width: 700px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* LOGO */
+
+    .contenedor-logo {
+      width: 220px;
+      height: 220px;
+      padding: 12px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border: 4px solid #40e0d0;
+      border-radius: 50%;
+      box-shadow: 0 10px 35px #00000050;
+    }
+
+    .logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    /* TITULO */
+
+    h1 {
+      margin-bottom: 12px;
+      color: white;
+      font-size: clamp(30px, 5vw, 48px);
+      text-shadow: 0 3px 15px #00000060;
+    }
+
+    h1 span {
+      color: var(--celeste, #a6e5ff);
+    }
+
+    .descripcion {
+      max-width: 520px;
+      margin-bottom: 32px;
+      color: #f0f7ff;
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    /* BOTON PRINCIPAL */
+
+    .boton-ingresar {
+      min-width: 260px;
+      min-height: 58px;
+      padding: 15px 30px;
+      border: 2px solid var(--turquesa);
+      border-radius: 10px;
+      background: var(--turquesa);
+      color: var(--marino);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 7px 25px #00000035;
+      transition: 0.25s;
+    }
+
+    .boton-ingresar:hover {
+      background: #77f1e5;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px #00000050;
+    }
+
+    /* OPCIONES DE ACCESO */
+
+    .opciones-acceso {
+      width: 100%;
+      max-width: 520px;
+      margin-top: 30px;
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      animation: aparecer 0.35s ease;
+    }
+
+    .opciones-acceso.visible {
+      display: grid;
+    }
+
+    .tarjeta-acceso {
+      padding: 25px 17px;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 14px;
+      border: 1px solid #ffffffaa;
+      box-shadow: 0 8px 28px #00000035;
+      transition: transform 0.2s;
+    }
+
+    .tarjeta-acceso:hover {
+      transform: translateY(-5px);
+    }
+
+    .icono {
+      width: 65px;
+      height: 65px;
+      margin: 0 auto 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #e4f3fc;
+      font-size: 32px;
+    }
+
+    .tarjeta-acceso h2 {
+      margin-bottom: 10px;
+      color: var(--marino);
+      font-size: 20px;
+    }
+
+    .tarjeta-acceso p {
+      min-height: 65px;
+      margin-bottom: 17px;
+      color: #596b7d;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .boton-acceso {
+      width: 100%;
+      min-height: 45px;
+      padding: 12px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: var(--azul);
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .administrador .boton-acceso {
+      background: var(--marino);
+    }
+
+    .boton-acceso:hover {
+      background: var(--azul-oscuro);
+    }
+
+    /* ANIMACION */
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* PIE */
+
+    footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 15px;
+      color: #ffffffc9;
+      font-size: 12px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    footer strong {
+      color: var(--turquesa);
+    }
+
+    /* CELULARES */
+
+    @media (max-width: 550px) {
+      .contenedor-logo {
+        width: 165px;
+        height: 165px;
+        margin-bottom: 22px;
+      }
+
+      .descripcion {
+        font-size: 15px;
+      }
+
+      .opciones-acceso {
+        grid-template-columns: 1fr;
+        max-width: 330px;
+        gap: 14px;
+        margin-top: 22px;
+      }
+
+      .tarjeta-acceso {
+        padding: 20px 17px;
+      }
+
+      .tarjeta-acceso p {
+        min-height: 0;
+      }
+
+      .portada {
+        padding-bottom: 75px;
+      }
+
+      footer {
+        font-size: 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="portada">
+
+    <div class="contenido">
+
+      <!-- LOGO -->
+      <div class="contenedor-logo">
+        <img
+          src="logo cecyto.jpeg"
+          alt="Logo de CECyTO Vial"
+          class="logo"
+        >
+      </div>
+
+      <!-- BIENVENIDA -->
+      <h1>
+        Bienvenido a <span>CECyTO Vial</span>
+      </h1>
+
+      <p class="descripcion">
+        Tu espacio de educación y seguridad vial.
+        Aprende, consulta y participa en nuestra plataforma.
+      </p>
+
+      <!-- BOTON PARA MOSTRAR LOS ACCESOS -->
+      <button
+        type="button"
+        class="boton-ingresar"
+        id="botonIngresar"
+        aria-expanded="false"
+        aria-controls="opcionesAcceso"
+      >
+        INGRESAR AL SISTEMA →
+      </button>
+
+      <!-- OPCIONES DE USUARIO Y ADMINISTRADOR -->
+      <section
+        class="opciones-acceso"
+        id="opcionesAcceso"
+        aria-label="Selecciona tu tipo de acceso"
+        aria-hidden="true"
+      >
+
+        <article class="tarjeta-acceso usuario">
+
+          <div class="icono" aria-hidden="true">
+            👤
+          </div>
+
+          <h2>Usuario</h2>
+
+          <p>
+            Ingresa a tu cuenta para consultar tus vehículos,
+            multas y contenido educativo.
+          </p>
+
+          <a href="user-login.html" class="boton-acceso">
+            INGRESAR COMO USUARIO
+          </a>
+
+        </article>
+
+        <article class="tarjeta-acceso administrador">
+
+          <div class="icono" aria-hidden="true">
+            🛡️
+          </div>
+
+          <h2>Administrador</h2>
+
+          <p>
+            Administra usuarios, vehículos, multas y
+            contenidos de CECyTO Vial.
+          </p>
+
+          <a href="admin-login.html" class="boton-acceso">
+            INGRESAR COMO ADMINISTRADOR
+          </a>
+
+        </article>
+
+      </section>
+
+    </div>
+
+    <footer>
+      © 2026 <strong>CECyTO Vial</strong> ·
+      Proyecto educativo de seguridad vial.
+    </footer>
+
+  </main>
+
+  <!-- FUNCION DEL BOTON -->
+  <script>
+    const botonIngresar = document.getElementById("botonIngresar");
+    const opcionesAcceso = document.getElementById("opcionesAcceso");
+
+    botonIngresar.addEventListener("click", function () {
+
+      const estaVisible = opcionesAcceso.classList.toggle("visible");
+
+      botonIngresar.setAttribute("aria-expanded", estaVisible);
+      opcionesAcceso.setAttribute("aria-hidden", !estaVisible);
+
+      botonIngresar.textContent = estaVisible
+        ? "CERRAR OPCIONES ↑"
+        : "INGRESAR AL SISTEMA →";
+
+      if (estaVisible) {
+        opcionesAcceso.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest"
+        });
+      }
+
+    });
+  </script>
+
+</body>
+</html>

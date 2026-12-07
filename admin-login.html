@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101f32">
+
+  <title>Acceso administrador | CECyTO Vial</title>
+
+  <style>
+    :root {
+      --marino: #101f32;
+      --azul: #087fce;
+      --azul-oscuro: #003b75;
+      --turquesa: #40e0d0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 25px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #eaf5fc, #d5eaff);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .contenedor {
+      width: 100%;
+      max-width: 440px;
+      padding: 35px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px #102b451c;
+    }
+
+    .logo {
+      display: block;
+      width: 95px;
+      height: 95px;
+      object-fit: contain;
+      margin: 0 auto 15px;
+    }
+
+    h1 {
+      color: var(--azul-oscuro);
+      text-align: center;
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+
+    .subtitulo {
+      color: #64778a;
+      text-align: center;
+      font-size: 14px;
+      margin-bottom: 27px;
+      line-height: 1.5;
+    }
+
+    .etiqueta {
+      display: block;
+      margin: 17px 0 7px;
+      color: #263747;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd9e6;
+      border-radius: 8px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    input:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3px #087fce20;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 25px;
+      border: none;
+      border-radius: 8px;
+      background: var(--azul);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    button:hover {
+      background: #0067ad;
+    }
+
+    button:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+    .mensaje {
+      display: none;
+      padding: 12px;
+      margin-top: 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      text-align: center;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .error {
+      display: block;
+      background: #ffe8e8;
+      color: #a32626;
+    }
+
+    .exito {
+      display: block;
+      background: #e1f6e9;
+      color: #17643c;
+    }
+
+    .regresar {
+      display: block;
+      margin-top: 23px;
+      color: var(--azul);
+      text-align: center;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .regresar:hover {
+      text-decoration: underline;
+    }
+
+    .aviso {
+      padding: 12px;
+      margin-top: 22px;
+      border-radius: 8px;
+      background: #eef7fd;
+      color: #34536b;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .contenedor {
+        padding: 25px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="contenedor">
+
+    <img
+      src="logo cecyto.jpeg"
+      alt="Logo CECyTO Vial"
+      class="logo"
+    >
+
+    <h1>Acceso de administrador</h1>
+
+    <p class="subtitulo">
+      Ingresa tus credenciales para administrar CECyTO Vial.
+    </p>
+
+    <form id="formularioAdmin">
+
+      <label class="etiqueta" for="username">
+        Nombre de usuario
+      </label>
+
+      <input
+        type="text"
+        id="username"
+        placeholder="Escribe tu usuario"
+        autocomplete="username"
+        required
+      >
+
+      <label class="etiqueta" for="password">
+        Contraseña
+      </label>
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Escribe tu contraseña"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="botonAcceso">
+        Ingresar al panel
+      </button>
+
+    </form>
+
+    <div id="mensaje" class="mensaje" role="status"></div>
+
+    <div class="aviso">
+      Acceso exclusivo para personal administrador autorizado.
+    </div>
+
+    <a href="index.html" class="regresar">
+      ← Volver al inicio
+    </a>
+
+  </main>
+
+  <!-- CONEXIÓN CON SUPABASE -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
+  <!-- SISTEMA DE ACCESO ADMINISTRATIVO -->
+
+  <script>
+    const clienteSupabase = window.cecytoSupabase;
+
+    const formulario = document.getElementById("formularioAdmin");
+    const mensaje = document.getElementById("mensaje");
+    const boton = document.getElementById("botonAcceso");
+
+    function mostrarMensaje(texto, tipo) {
+      mensaje.textContent = texto;
+      mensaje.className = "mensaje " + tipo;
+    }
+
+    formulario.addEventListener("submit", async function(event) {
+
+      event.preventDefault();
+
+      if (!clienteSupabase) {
+        mostrarMensaje(
+          "No se pudo cargar Supabase. Revisa supabase-config.js.",
+          "error"
+        );
+        return;
+      }
+
+      const username = document.getElementById("username")
+        .value.trim().toLowerCase();
+
+      const password = document.getElementById("password").value;
+
+      if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+        mostrarMensaje(
+          "El nombre de usuario no es válido.",
+          "error"
+        );
+        return;
+      }
+
+      if (!password) {
+        mostrarMensaje("Escribe tu contraseña.", "error");
+        return;
+      }
+
+      boton.disabled = true;
+      boton.textContent = "Verificando...";
+      mensaje.className = "mensaje";
+
+      try {
+
+        // 1. INICIAR SESIÓN
+
+        const correoInterno =
+          username + "@login.cecytovial.mx";
+
+        const { data, error } =
+          await clienteSupabase.auth.signInWithPassword({
+            email: correoInterno,
+            password: password
+          });
+
+        if (error) {
+          throw new Error(
+            "Error de inicio de sesión: " + error.message
+          );
+        }
+
+        if (!data.user) {
+          throw new Error(
+            "Supabase no devolvió información del usuario."
+          );
+        }
+
+        console.log("Usuario autenticado:", data.user.id);
+
+        // 2. CONSULTAR EL PERFIL
+
+        const { data: perfil, error: perfilError } =
+          await clienteSupabase
+            .from("perfiles")
+            .select("id, nombre_completo, username, rol")
+            .eq("id", data.user.id)
+            .maybeSingle();
+
+        console.log("Perfil encontrado:", perfil);
+        console.log("Error de perfil:", perfilError);
+
+        // 3. COMPROBAR QUE EXISTA EL PERFIL
+
+        if (perfilError) {
+          throw new Error(
+            "Error al consultar el perfil: " +
+            perfilError.message
+          );
+        }
+
+        if (!perfil) {
+          throw new Error(
+            "La cuenta inició sesión, pero no se encontró su perfil en la tabla perfiles."
+          );
+        }
+
+        // 4. COMPROBAR EL ROL
+
+        if (perfil.rol !== "administrador") {
+
+          await clienteSupabase.auth.signOut();
+
+          throw new Error(
+            "El perfil encontrado tiene el rol '" +
+            perfil.rol +
+            "', no administrador."
+          );
+        }
+
+        // 5. COMPROBAR EL NOMBRE DE USUARIO
+
+        if (perfil.username !== username) {
+
+          await clienteSupabase.auth.signOut();
+
+          throw new Error(
+            "El nombre de usuario de la cuenta no coincide con el perfil."
+          );
+        }
+
+        // 6. ACCESO AUTORIZADO
+
+        mostrarMensaje(
+          "¡Acceso autorizado! Bienvenido a CECyTO Vial.",
+          "exito"
+        );
+
+        boton.textContent = "Acceso autorizado";
+
+        console.log(
+          "CECyTO Vial: administrador verificado correctamente."
+        );
+
+        // 7. REDIRECCIONAR AL PANEL
+
+        window.location.replace("admin-panel.html");
+
+      } catch (error) {
+
+        console.error(
+          "Error de acceso administrativo:",
+          error
+        );
+
+        mostrarMensaje(
+          error.message || "Ocurrió un error inesperado.",
+          "error"
+        );
+
+        boton.disabled = false;
+        boton.textContent = "Ingresar al panel";
+      }
+
+    });
+  </script>
+
+</body>
+</html>

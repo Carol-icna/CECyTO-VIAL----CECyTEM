@@ -1,0 +1,727 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101f32">
+  <title>Contenido educativo | CECyTO Vial</title>
+
+  <style>
+    :root {
+      --marino: #101f32;
+      --azul: #087fce;
+      --azul-oscuro: #003b75;
+      --turquesa: #40e0d0;
+      --fondo: #f2f7fc;
+      --borde: #dce7f0;
+      --texto: #263747;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--marino);
+      color: white;
+      padding: 15px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .marca img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .marca span {
+      color: var(--turquesa);
+    }
+
+    .contenedor {
+      width: min(1050px, 94%);
+      margin: 35px auto;
+    }
+
+    .encabezado {
+      margin-bottom: 25px;
+    }
+
+    .encabezado h1 {
+      color: var(--azul-oscuro);
+      font-size: clamp(25px, 4vw, 32px);
+    }
+
+    .encabezado p {
+      color: #718397;
+      font-size: 14px;
+    }
+
+    .tarjeta {
+      padding: 25px;
+      margin-bottom: 23px;
+      background: white;
+      border: 1px solid var(--borde);
+      border-radius: 13px;
+      box-shadow: 0 5px 20px #173c5b09;
+    }
+
+    .tarjeta h2 {
+      color: var(--azul-oscuro);
+      font-size: 21px;
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--azul-oscuro);
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--texto);
+      background: white;
+    }
+
+    textarea {
+      min-height: 180px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #087fce35;
+      border-color: var(--azul);
+    }
+
+    .boton {
+      display: inline-block;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--azul);
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .boton:hover {
+      background: #0067ad;
+    }
+
+    .boton:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .secundario {
+      background: #60778a;
+    }
+
+    .secundario:hover {
+      background: #465b6d;
+    }
+
+    .peligro {
+      background: #b93838;
+    }
+
+    .peligro:hover {
+      background: #922626;
+    }
+
+    .acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .mensaje {
+      padding: 13px;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #eaf5fc;
+      color: var(--azul-oscuro);
+    }
+
+    .error {
+      background: #fff1e8;
+      color: #90441e;
+    }
+
+    .correcto {
+      background: #e4f6e9;
+      color: #17643c;
+    }
+
+    .tema {
+      padding: 19px;
+      margin-bottom: 13px;
+      border: 1px solid var(--borde);
+      border-left: 4px solid var(--azul);
+      border-radius: 10px;
+      background: #fbfdff;
+    }
+
+    .tema h3 {
+      color: var(--azul-oscuro);
+      margin-bottom: 5px;
+    }
+
+    .tema p {
+      margin: 7px 0;
+      font-size: 14px;
+      color: #64778a;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .categoria {
+      display: inline-block;
+      padding: 4px 10px;
+      margin-bottom: 8px;
+      border-radius: 20px;
+      background: #e4f4ff;
+      color: var(--azul-oscuro);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .estado {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .publicado {
+      background: #dff5e7;
+      color: #17643c;
+    }
+
+    .oculto {
+      background: #fff1d6;
+      color: #875500;
+    }
+
+    .vacio {
+      padding: 20px;
+      background: #f3f8fc;
+      color: #718397;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .campo-ayuda {
+      display: block;
+      margin-top: -10px;
+      margin-bottom: 15px;
+      color: #718397;
+      font-size: 12px;
+    }
+
+    footer {
+      padding: 25px;
+      margin-top: 45px;
+      background: var(--marino);
+      color: #dce8f3;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media(max-width: 600px) {
+      .tarjeta {
+        padding: 18px;
+      }
+
+      .marca {
+        font-size: 18px;
+      }
+
+      header {
+        padding: 12px 4%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="marca">
+    <img src="logo cecyto.jpeg" alt="Logo CECyTO Vial">
+    <div>CECyTO <span>Vial</span></div>
+  </div>
+
+  <a href="admin-panel.html" class="boton secundario">
+    Volver al panel
+  </a>
+</header>
+
+<main class="contenedor">
+
+  <section class="encabezado">
+    <h1>Contenido educativo</h1>
+    <p>Administra los temas de educación y seguridad vial que consultarán los usuarios.</p>
+  </section>
+
+  <div id="mensaje" class="mensaje">
+    Verificando acceso...
+  </div>
+
+  <section class="tarjeta">
+
+    <h2 id="tituloFormulario">Agregar nuevo tema</h2>
+
+    <form id="formularioContenido">
+
+      <label for="titulo">Título del tema</label>
+      <input
+        type="text"
+        id="titulo"
+        maxlength="150"
+        placeholder="Ej. Importancia de las señales de tránsito"
+        required
+      >
+
+      <label for="categoria">Categoría</label>
+      <select id="categoria" required>
+        <option value="General">General</option>
+        <option value="Señales de tránsito">Señales de tránsito</option>
+        <option value="Reglamento vial">Reglamento vial</option>
+        <option value="Seguridad vial">Seguridad vial</option>
+        <option value="Educación vial">Educación vial</option>
+        <option value="Prevención de accidentes">Prevención de accidentes</option>
+        <option value="Movilidad">Movilidad</option>
+      </select>
+
+      <label for="contenido">Contenido</label>
+      <textarea
+        id="contenido"
+        placeholder="Escribe aquí la información educativa..."
+        required
+      ></textarea>
+
+      <span class="campo-ayuda">
+        Puedes escribir explicaciones, recomendaciones y ejemplos.
+      </span>
+
+      <label for="orden">Orden de aparición</label>
+      <input
+        type="number"
+        id="orden"
+        value="0"
+        min="0"
+        step="1"
+      >
+
+      <label>
+        <input
+          type="checkbox"
+          id="publicado"
+          checked
+          style="width:auto;margin:0 6px 0 0;"
+        >
+        Publicar este tema para los usuarios
+      </label>
+
+      <div class="acciones">
+        <button type="submit" class="boton" id="guardar">
+          Guardar tema
+        </button>
+
+        <button
+          type="button"
+          class="boton secundario"
+          id="cancelar"
+          style="display:none;"
+        >
+          Cancelar edición
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Temas registrados</h2>
+
+    <div id="listaTemas">
+      <p class="vacio">Cargando contenido educativo...</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  CECyTO Vial · Administración de contenido educativo.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+const clienteSupabase = window.cecytoSupabase;
+
+const mensaje = document.getElementById("mensaje");
+const formulario = document.getElementById("formularioContenido");
+const listaTemas = document.getElementById("listaTemas");
+const botonGuardar = document.getElementById("guardar");
+const botonCancelar = document.getElementById("cancelar");
+
+let temaEditando = null;
+
+function mostrarMensaje(texto, tipo = "normal") {
+  mensaje.textContent = texto;
+  mensaje.className = "mensaje";
+
+  if (tipo === "error") {
+    mensaje.classList.add("error");
+  }
+
+  if (tipo === "correcto") {
+    mensaje.classList.add("correcto");
+  }
+}
+
+function crearElemento(tag, clase, texto) {
+  const elemento = document.createElement(tag);
+
+  if (clase) elemento.className = clase;
+  if (texto !== undefined) elemento.textContent = texto;
+
+  return elemento;
+}
+
+function limpiarFormulario() {
+  formulario.reset();
+  document.getElementById("orden").value = 0;
+  document.getElementById("publicado").checked = true;
+
+  temaEditando = null;
+
+  document.getElementById("tituloFormulario").textContent =
+    "Agregar nuevo tema";
+
+  botonGuardar.textContent = "Guardar tema";
+  botonCancelar.style.display = "none";
+}
+
+function editarTema(tema) {
+  temaEditando = tema.id;
+
+  document.getElementById("titulo").value = tema.titulo;
+  document.getElementById("categoria").value = tema.categoria;
+  document.getElementById("contenido").value = tema.contenido;
+  document.getElementById("orden").value = tema.orden;
+  document.getElementById("publicado").checked = tema.publicado;
+
+  document.getElementById("tituloFormulario").textContent =
+    "Editar tema educativo";
+
+  botonGuardar.textContent = "Guardar cambios";
+  botonCancelar.style.display = "inline-block";
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+async function cargarTemas() {
+  const { data, error } = await clienteSupabase
+    .from("contenido_educativo")
+    .select("*")
+    .order("orden", { ascending: true })
+    .order("actualizado_en", { ascending: false });
+
+  if (error) throw error;
+
+  listaTemas.replaceChildren();
+
+  if (!data || data.length === 0) {
+    listaTemas.appendChild(
+      crearElemento(
+        "p",
+        "vacio",
+        "Todavía no hay temas educativos. ¡Agrega el primero!"
+      )
+    );
+    return;
+  }
+
+  data.forEach(tema => {
+    const tarjeta = crearElemento("article", "tema");
+
+    tarjeta.appendChild(
+      crearElemento("span", "categoria", tema.categoria)
+    );
+
+    tarjeta.appendChild(
+      crearElemento("h3", "", tema.titulo)
+    );
+
+    const estado = crearElemento(
+      "span",
+      "estado " + (tema.publicado ? "publicado" : "oculto"),
+      tema.publicado ? "Publicado" : "Oculto"
+    );
+
+    tarjeta.appendChild(estado);
+
+    const texto = tema.contenido.length > 350
+      ? tema.contenido.substring(0, 350) + "..."
+      : tema.contenido;
+
+    tarjeta.appendChild(
+      crearElemento("p", "", texto)
+    );
+
+    tarjeta.appendChild(
+      crearElemento("small", "", "Orden: " + tema.orden)
+    );
+
+    const acciones = crearElemento("div", "acciones");
+    acciones.style.marginTop = "13px";
+
+    const botonEditar = crearElemento(
+      "button",
+      "boton",
+      "Editar"
+    );
+
+    botonEditar.type = "button";
+    botonEditar.addEventListener("click", () => editarTema(tema));
+
+    const botonEstado = crearElemento(
+      "button",
+      "boton secundario",
+      tema.publicado ? "Ocultar" : "Publicar"
+    );
+
+    botonEstado.type = "button";
+    botonEstado.addEventListener("click", () => cambiarPublicacion(tema));
+
+    const botonEliminar = crearElemento(
+      "button",
+      "boton peligro",
+      "Eliminar"
+    );
+
+    botonEliminar.type = "button";
+    botonEliminar.addEventListener("click", () => eliminarTema(tema));
+
+    acciones.append(botonEditar, botonEstado, botonEliminar);
+    tarjeta.appendChild(acciones);
+
+    listaTemas.appendChild(tarjeta);
+  });
+}
+
+async function cambiarPublicacion(tema) {
+  const nuevoEstado = !tema.publicado;
+
+  const { error } = await clienteSupabase
+    .from("contenido_educativo")
+    .update({
+      publicado: nuevoEstado,
+      actualizado_en: new Date().toISOString()
+    })
+    .eq("id", tema.id);
+
+  if (error) {
+    console.error(error);
+    mostrarMensaje("No se pudo cambiar el estado del tema.", "error");
+    return;
+  }
+
+  mostrarMensaje(
+    nuevoEstado ? "Tema publicado correctamente." : "Tema ocultado correctamente.",
+    "correcto"
+  );
+
+  await cargarTemas();
+}
+
+async function eliminarTema(tema) {
+  const confirmar = confirm(
+    "¿Seguro que deseas eliminar el tema «" + tema.titulo + "»?"
+  );
+
+  if (!confirmar) return;
+
+  const { error } = await clienteSupabase
+    .from("contenido_educativo")
+    .delete()
+    .eq("id", tema.id);
+
+  if (error) {
+    console.error(error);
+    mostrarMensaje("No se pudo eliminar el tema.", "error");
+    return;
+  }
+
+  if (temaEditando === tema.id) {
+    limpiarFormulario();
+  }
+
+  mostrarMensaje("Tema eliminado correctamente.", "correcto");
+
+  await cargarTemas();
+}
+
+formulario.addEventListener("submit", async function(evento) {
+  evento.preventDefault();
+
+  if (!clienteSupabase || botonGuardar.disabled) return;
+
+  const titulo = document.getElementById("titulo").value.trim();
+  const categoria = document.getElementById("categoria").value;
+  const contenido = document.getElementById("contenido").value.trim();
+  const orden = Number(document.getElementById("orden").value);
+  const publicado = document.getElementById("publicado").checked;
+
+  if (!titulo || !contenido || !Number.isSafeInteger(orden) || orden < 0) {
+    mostrarMensaje("Revisa los campos e intenta nuevamente.", "error");
+    return;
+  }
+
+  const registro = {
+    titulo,
+    categoria,
+    contenido,
+    orden,
+    publicado,
+    actualizado_en: new Date().toISOString()
+  };
+
+  botonGuardar.disabled = true;
+  botonGuardar.textContent = "Guardando...";
+
+  try {
+    let resultado;
+
+    if (temaEditando) {
+      resultado = await clienteSupabase
+        .from("contenido_educativo")
+        .update(registro)
+        .eq("id", temaEditando);
+
+    } else {
+      resultado = await clienteSupabase
+        .from("contenido_educativo")
+        .insert(registro);
+    }
+
+    if (resultado.error) throw resultado.error;
+
+    limpiarFormulario();
+
+    mostrarMensaje(
+      "El contenido educativo se guardó correctamente.",
+      "correcto"
+    );
+
+    await cargarTemas();
+
+  } catch (error) {
+    console.error("Error al guardar contenido:", error);
+
+    mostrarMensaje(
+      "No se pudo guardar el contenido. Intenta nuevamente.",
+      "error"
+    );
+
+  } finally {
+    botonGuardar.disabled = false;
+    botonGuardar.textContent = temaEditando
+      ? "Guardar cambios"
+      : "Guardar tema";
+  }
+});
+
+botonCancelar.addEventListener("click", limpiarFormulario);
+
+async function iniciar() {
+  if (!clienteSupabase) {
+    mostrarMensaje("No se pudo conectar con Supabase.", "error");
+    return;
+  }
+
+  try {
+    const { data, error } = await clienteSupabase.auth.getUser();
+
+    if (error || !data.user) {
+      window.location.replace("admin-login.html");
+      return;
+    }
+
+    const { data: perfil, error: perfilError } = await clienteSupabase
+      .from("perfiles")
+      .select("rol")
+      .eq("id", data.user.id)
+      .single();
+
+    if (perfilError || !perfil || perfil.rol !== "administrador") {
+      await clienteSupabase.auth.signOut();
+      window.location.replace("admin-login.html");
+      return;
+    }
+
+    await cargarTemas();
+
+    mostrarMensaje("Contenido educativo listo para administrar.", "correcto");
+
+  } catch (error) {
+    console.error(error);
+
+    mostrarMensaje(
+      "Ocurrió un error al cargar el contenido educativo.",
+      "error"
+    );
+  }
+}
+
+iniciar();
+</script>
+
+</body>
+</html>

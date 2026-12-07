@@ -1,0 +1,787 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101f32">
+<title>Gestión de multas | CECyTO Vial</title>
+
+<style>
+:root {
+  --marino:#101f32;
+  --azul:#087fce;
+  --azul2:#003b75;
+  --turquesa:#40e0d0;
+  --fondo:#f2f7fc;
+  --borde:#dce7f0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--fondo);color:#263747;line-height:1.5}
+header{
+  background:var(--marino);color:white;padding:14px 5%;
+  display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap
+}
+.marca{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:bold}
+.marca img{width:48px;height:48px;object-fit:contain;border-radius:50%;background:white}
+.marca span{color:var(--turquesa)}
+.boton{
+  display:inline-block;padding:10px 14px;border:0;border-radius:7px;
+  background:var(--azul);color:white;font-weight:bold;font-size:13px;
+  cursor:pointer;text-decoration:none;transition:.2s
+}
+.boton:hover{background:#0067ad}
+.boton:disabled{opacity:.6;cursor:not-allowed}
+.rojo{background:#b93838}.rojo:hover{background:#922626}
+.gris{background:#64778a}.gris:hover{background:#4c5f72}
+.contenedor{width:min(1150px,94%);margin:30px auto}
+.regresar{display:inline-block;margin-bottom:20px;color:var(--azul);text-decoration:none;font-weight:bold}
+.encabezado{margin-bottom:25px}
+.encabezado h1{color:var(--azul2);font-size:28px;margin-bottom:7px}
+.encabezado p{color:#718397;font-size:14px}
+.tarjeta{
+  padding:25px;margin-bottom:23px;background:white;border:1px solid var(--borde);
+  border-radius:13px;box-shadow:0 4px 18px #173c5b09
+}
+.tarjeta h2{margin-bottom:18px;color:var(--azul2);font-size:20px}
+.formulario{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.campo{display:flex;flex-direction:column;gap:7px}
+.completo{grid-column:1/-1}
+label{font-size:13px;font-weight:bold;color:#344c60}
+input,select,textarea{
+  width:100%;padding:12px;border:1px solid #cbd9e6;border-radius:8px;
+  outline:none;font:inherit;font-size:14px;background:white
+}
+textarea{resize:vertical;min-height:90px}
+input:focus,select:focus,textarea:focus{border-color:var(--azul);box-shadow:0 0 0 3px #087fce20}
+.acciones{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.mensaje{display:none;padding:13px;margin-bottom:18px;border-radius:8px;font-size:14px}
+.mensaje.visible{display:block}
+.mensaje.error{background:#ffe8e8;color:#a32626}
+.mensaje.exito{background:#e1f6e9;color:#17643c}
+.tabla-contenedor{width:100%;overflow-x:auto}
+table{width:100%;min-width:1050px;border-collapse:collapse}
+th,td{padding:12px 10px;border-bottom:1px solid var(--borde);text-align:left;font-size:13px;vertical-align:middle}
+th{background:#eaf5fc;color:var(--azul2)}
+.folio{font-weight:bold;color:var(--azul2)}
+.estado{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.pendiente{background:#fff1ce;color:#8b5b00}
+.pagada{background:#d9f5e4;color:#17643c}
+.en_revision{background:#dceeff;color:#075a9e}
+.cancelada{background:#ffe0e0;color:#a32626}
+.acciones-tabla{display:flex;gap:6px;flex-wrap:wrap}
+.acciones-tabla .boton{font-size:11px;padding:8px}
+.vacio{padding:20px;background:#f3f8fc;border-radius:8px;color:#718397;text-align:center}
+.nota{font-size:12px;color:#718397;margin-top:7px}
+.enlace-documento{color:var(--azul);font-weight:bold;text-decoration:none}
+.enlace-documento:hover{text-decoration:underline}
+@media(max-width:650px){
+  .formulario{grid-template-columns:1fr}
+  .completo,.acciones{grid-column:auto}
+  .tarjeta{padding:18px}
+  .encabezado h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="marca">
+    <img src="logo cecyto.jpeg" alt="Logo CECyTO Vial">
+    <div>CECyTO <span>Vial</span></div>
+  </div>
+  <a href="admin-panel.html" class="boton">Volver al panel</a>
+</header>
+
+<main class="contenedor">
+
+  <a href="admin-panel.html" class="regresar">← Regresar a administración</a>
+
+  <section class="encabezado">
+    <h1>Gestión de multas</h1>
+    <p>Registra, consulta y administra las multas relacionadas con los vehículos.</p>
+  </section>
+
+  <div id="mensaje" class="mensaje" role="status" aria-live="polite"></div>
+
+  <section class="tarjeta">
+    <h2 id="tituloFormulario">Registrar nueva multa</h2>
+
+    <form id="formulario" class="formulario">
+
+      <div class="campo">
+        <label for="vehiculo">Vehículo / Placa *</label>
+        <select id="vehiculo" required>
+          <option value="">Selecciona una placa</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="infraccion">Tipo de infracción *</label>
+        <select id="infraccion" required>
+          <option value="">Selecciona una infracción</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="folio">Folio *</label>
+        <input id="folio" type="text" maxlength="60" required placeholder="Ej. CEV-2026-001">
+      </div>
+
+      <div class="campo">
+        <label for="fecha">Fecha de infracción *</label>
+        <input id="fecha" type="date" required>
+      </div>
+
+      <div class="campo">
+        <label for="monto">Monto de la multa ($) *</label>
+        <input id="monto" type="number" min="0" step="0.01" required placeholder="0.00">
+      </div>
+
+      <div class="campo">
+        <label for="estado">Estado *</label>
+        <select id="estado" required>
+          <option value="pendiente">Pendiente</option>
+          <option value="pagada">Pagada</option>
+          <option value="en_revision">En revisión</option>
+          <option value="cancelada">Cancelada</option>
+        </select>
+      </div>
+
+      <div class="campo completo">
+        <label for="motivo">Motivo *</label>
+        <input id="motivo" type="text" maxlength="200" required placeholder="Motivo de la infracción">
+      </div>
+
+      <div class="campo completo">
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" maxlength="3000" placeholder="Detalles adicionales de la multa..."></textarea>
+      </div>
+
+      <div class="campo completo">
+        <label for="observaciones">Observaciones</label>
+        <textarea id="observaciones" maxlength="3000" placeholder="Observaciones administrativas..."></textarea>
+      </div>
+
+      <div class="campo completo">
+        <label for="documento">Documento de evidencia (PDF o imagen)</label>
+        <input id="documento" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp">
+        <p class="nota">
+          Máximo 10 MB. Si editas una multa sin seleccionar otro archivo,
+          se conservará el documento anterior.
+        </p>
+      </div>
+
+      <div class="acciones">
+        <button class="boton" id="guardar" type="submit">Registrar multa</button>
+        <button class="boton gris" id="cancelar" type="button" hidden>Cancelar edición</button>
+      </div>
+
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Multas registradas</h2>
+    <div id="contenedorTabla">
+      <p class="vacio">Cargando multas...</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+const supabase = window.cecytoSupabase;
+
+const formulario = document.getElementById("formulario");
+const vehiculo = document.getElementById("vehiculo");
+const infraccion = document.getElementById("infraccion");
+const folio = document.getElementById("folio");
+const fecha = document.getElementById("fecha");
+const monto = document.getElementById("monto");
+const estado = document.getElementById("estado");
+const motivo = document.getElementById("motivo");
+const descripcion = document.getElementById("descripcion");
+const observaciones = document.getElementById("observaciones");
+const documento = document.getElementById("documento");
+
+const guardar = document.getElementById("guardar");
+const cancelar = document.getElementById("cancelar");
+const tituloFormulario = document.getElementById("tituloFormulario");
+const contenedorTabla = document.getElementById("contenedorTabla");
+const mensaje = document.getElementById("mensaje");
+
+let vehiculos = [];
+let infracciones = [];
+let multas = [];
+let multaEditando = null;
+let documentoAnterior = null;
+let usuarioAdministrador = null;
+
+const BUCKET_MULTAS = "documentos-multas";
+const TAMANO_MAXIMO = 10 * 1024 * 1024;
+
+function mostrarMensaje(texto, tipo = "error") {
+  mensaje.textContent = texto;
+  mensaje.className = "mensaje visible " + tipo;
+}
+
+function ocultarMensaje() {
+  mensaje.textContent = "";
+  mensaje.className = "mensaje";
+}
+
+async function verificarAdministrador() {
+  if (!supabase) {
+    throw new Error("No se pudo conectar con Supabase.");
+  }
+
+  const { data, error } = await supabase.auth.getUser();
+
+  if (error || !data.user) {
+    window.location.replace("admin-login.html");
+    return false;
+  }
+
+  usuarioAdministrador = data.user;
+
+  const { data: perfil, error: errorPerfil } = await supabase
+    .from("perfiles")
+    .select("rol")
+    .eq("id", usuarioAdministrador.id)
+    .single();
+
+  if (errorPerfil || !perfil || perfil.rol !== "administrador") {
+    await supabase.auth.signOut();
+    window.location.replace("admin-login.html");
+    return false;
+  }
+
+  return true;
+}
+
+async function cargarVehiculos() {
+  const { data, error } = await supabase
+    .from("vehiculos")
+    .select("id, placa, marca, modelo")
+    .order("placa");
+
+  if (error) throw error;
+
+  vehiculos = data || [];
+  vehiculo.replaceChildren();
+
+  const inicial = document.createElement("option");
+  inicial.value = "";
+  inicial.textContent = "Selecciona una placa";
+  vehiculo.appendChild(inicial);
+
+  vehiculos.forEach(v => {
+    const opcion = document.createElement("option");
+    opcion.value = v.id;
+    opcion.textContent = [
+      v.placa,
+      v.marca,
+      v.modelo
+    ].filter(Boolean).join(" · ");
+
+    vehiculo.appendChild(opcion);
+  });
+}
+
+async function cargarInfracciones() {
+  const { data, error } = await supabase
+    .from("infracciones")
+    .select("id, codigo, nombre, monto_sugerido")
+    .order("nombre");
+
+  if (error) throw error;
+
+  infracciones = data || [];
+  infraccion.replaceChildren();
+
+  const inicial = document.createElement("option");
+  inicial.value = "";
+  inicial.textContent = "Selecciona una infracción";
+  infraccion.appendChild(inicial);
+
+  infracciones.forEach(i => {
+    const opcion = document.createElement("option");
+    opcion.value = i.id;
+    opcion.textContent = i.codigo + " — " + i.nombre;
+    infraccion.appendChild(opcion);
+  });
+}
+
+infraccion.addEventListener("change", () => {
+  const seleccionada = infracciones.find(i => i.id === infraccion.value);
+
+  if (seleccionada && seleccionada.monto_sugerido !== null) {
+    monto.value = seleccionada.monto_sugerido;
+  }
+});
+
+async function cargarMultas() {
+  const { data, error } = await supabase
+    .from("multas")
+    .select(`
+      id,
+      vehiculo_id,
+      infraccion_id,
+      folio,
+      motivo,
+      descripcion,
+      monto,
+      estado,
+      fecha_infraccion,
+      observaciones,
+      documento_url,
+      fecha_registro
+    `)
+    .order("fecha_registro", { ascending: false });
+
+  if (error) throw error;
+
+  multas = data || [];
+  await dibujarTabla();
+}
+
+function crearCelda(texto) {
+  const td = document.createElement("td");
+  td.textContent =
+    texto === null || texto === undefined || texto === ""
+      ? "—"
+      : String(texto);
+
+  return td;
+}
+
+// Crear enlace temporal de lectura para el bucket privado.
+async function crearEnlaceDocumento(ruta) {
+  if (!ruta) return null;
+
+  const { data, error } = await supabase.storage
+    .from(BUCKET_MULTAS)
+    .createSignedUrl(ruta, 3600);
+
+  if (error) {
+    console.error("Error al generar enlace del documento:", error);
+    return null;
+  }
+
+  return data?.signedUrl || null;
+}
+
+async function dibujarTabla() {
+  contenedorTabla.replaceChildren();
+
+  if (multas.length === 0) {
+    const vacio = document.createElement("p");
+    vacio.className = "vacio";
+    vacio.textContent = "Todavía no hay multas registradas.";
+    contenedorTabla.appendChild(vacio);
+    return;
+  }
+
+  const tabla = document.createElement("table");
+  const thead = document.createElement("thead");
+  const filaTitulo = document.createElement("tr");
+
+  [
+    "Folio",
+    "Placa",
+    "Infracción",
+    "Fecha",
+    "Monto",
+    "Estado",
+    "Documento",
+    "Acciones"
+  ].forEach(t => {
+    const th = document.createElement("th");
+    th.textContent = t;
+    filaTitulo.appendChild(th);
+  });
+
+  thead.appendChild(filaTitulo);
+
+  const tbody = document.createElement("tbody");
+
+  for (const m of multas) {
+    const fila = document.createElement("tr");
+
+    const v = vehiculos.find(x => x.id === m.vehiculo_id);
+    const i = infracciones.find(x => x.id === m.infraccion_id);
+
+    const tdFolio = crearCelda(m.folio);
+    tdFolio.className = "folio";
+    fila.appendChild(tdFolio);
+
+    fila.appendChild(crearCelda(v ? v.placa : "No disponible"));
+    fila.appendChild(crearCelda(i ? i.nombre : m.motivo));
+    fila.appendChild(crearCelda(m.fecha_infraccion));
+
+    fila.appendChild(
+      crearCelda(
+        Number(m.monto || 0).toLocaleString("es-MX", {
+          style: "currency",
+          currency: "MXN"
+        })
+      )
+    );
+
+    const tdEstado = document.createElement("td");
+    const etiqueta = document.createElement("span");
+
+    const estadosPermitidos = [
+      "pendiente",
+      "pagada",
+      "en_revision",
+      "cancelada"
+    ];
+
+    const estadoSeguro = estadosPermitidos.includes(m.estado)
+      ? m.estado
+      : "";
+
+    etiqueta.className = "estado " + estadoSeguro;
+    etiqueta.textContent = {
+      pendiente: "Pendiente",
+      pagada: "Pagada",
+      en_revision: "En revisión",
+      cancelada: "Cancelada"
+    }[m.estado] || "Sin estado";
+
+    tdEstado.appendChild(etiqueta);
+    fila.appendChild(tdEstado);
+
+    // Documento privado: generar URL temporal.
+    const tdDocumento = document.createElement("td");
+
+    if (m.documento_url) {
+      const enlaceTemporal = await crearEnlaceDocumento(m.documento_url);
+
+      if (enlaceTemporal) {
+        const enlace = document.createElement("a");
+        enlace.href = enlaceTemporal;
+        enlace.target = "_blank";
+        enlace.rel = "noopener noreferrer";
+        enlace.className = "enlace-documento";
+        enlace.textContent = "Ver archivo";
+        tdDocumento.appendChild(enlace);
+      } else {
+        tdDocumento.textContent = "No disponible";
+      }
+    } else {
+      tdDocumento.textContent = "—";
+    }
+
+    fila.appendChild(tdDocumento);
+
+    const tdAcciones = document.createElement("td");
+    const grupo = document.createElement("div");
+    grupo.className = "acciones-tabla";
+
+    const editar = document.createElement("button");
+    editar.type = "button";
+    editar.className = "boton";
+    editar.textContent = "Editar";
+    editar.addEventListener("click", () => editarMulta(m));
+
+    const eliminar = document.createElement("button");
+    eliminar.type = "button";
+    eliminar.className = "boton rojo";
+    eliminar.textContent = "Eliminar";
+    eliminar.addEventListener("click", () => eliminarMulta(m));
+
+    grupo.append(editar, eliminar);
+    tdAcciones.appendChild(grupo);
+    fila.appendChild(tdAcciones);
+
+    tbody.appendChild(fila);
+  }
+
+  tabla.append(thead, tbody);
+
+  const envoltura = document.createElement("div");
+  envoltura.className = "tabla-contenedor";
+  envoltura.appendChild(tabla);
+
+  contenedorTabla.appendChild(envoltura);
+}
+
+function editarMulta(m) {
+  multaEditando = m.id;
+  documentoAnterior = m.documento_url || null;
+
+  vehiculo.value = m.vehiculo_id;
+  infraccion.value = m.infraccion_id;
+  folio.value = m.folio;
+  fecha.value = m.fecha_infraccion;
+  monto.value = m.monto;
+  estado.value = m.estado;
+  motivo.value = m.motivo;
+  descripcion.value = m.descripcion || "";
+  observaciones.value = m.observaciones || "";
+  documento.value = "";
+
+  tituloFormulario.textContent = "Editar multa";
+  guardar.textContent = "Guardar cambios";
+  cancelar.hidden = false;
+
+  ocultarMensaje();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function limpiarFormulario() {
+  formulario.reset();
+  multaEditando = null;
+  documentoAnterior = null;
+
+  tituloFormulario.textContent = "Registrar nueva multa";
+  guardar.textContent = "Registrar multa";
+  cancelar.hidden = true;
+}
+
+function validarArchivo(archivo) {
+  if (!archivo) return;
+
+  if (archivo.size > TAMANO_MAXIMO) {
+    throw new Error("El documento no puede superar los 10 MB.");
+  }
+
+  const extension = archivo.name.split(".").pop().toLowerCase();
+  const permitidas = ["pdf", "jpg", "jpeg", "png", "webp"];
+
+  if (!permitidas.includes(extension)) {
+    throw new Error("Formato de documento no permitido.");
+  }
+
+  const tiposPermitidos = [
+    "application/pdf",
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (archivo.type && !tiposPermitidos.includes(archivo.type)) {
+    throw new Error("El tipo de archivo seleccionado no está permitido.");
+  }
+}
+
+async function subirDocumento(archivo) {
+  if (!archivo) return documentoAnterior;
+
+  validarArchivo(archivo);
+
+  const extension = archivo.name.split(".").pop().toLowerCase();
+  const nombreArchivo = crypto.randomUUID() + "." + extension;
+  const ruta = "multas/" + nombreArchivo;
+
+  const { error } = await supabase.storage
+    .from(BUCKET_MULTAS)
+    .upload(ruta, archivo, {
+      upsert: false,
+      contentType: archivo.type || "application/octet-stream"
+    });
+
+  if (error) throw error;
+
+  return ruta;
+}
+
+async function eliminarArchivoAntiguo(ruta) {
+  if (!ruta) return;
+
+  const { error } = await supabase.storage
+    .from(BUCKET_MULTAS)
+    .remove([ruta]);
+
+  if (error) {
+    console.warn("No se pudo eliminar el documento anterior:", error);
+  }
+}
+
+formulario.addEventListener("submit", async event => {
+  event.preventDefault();
+  ocultarMensaje();
+
+  const registro = {
+    vehiculo_id: vehiculo.value,
+    infraccion_id: infraccion.value,
+    folio: folio.value.trim(),
+    fecha_infraccion: fecha.value,
+    monto: Number(monto.value),
+    estado: estado.value,
+    motivo: motivo.value.trim(),
+    descripcion: descripcion.value.trim(),
+    observaciones: observaciones.value.trim()
+  };
+
+  if (
+    !registro.vehiculo_id ||
+    !registro.infraccion_id ||
+    !registro.folio ||
+    !registro.fecha_infraccion ||
+    !registro.motivo ||
+    !Number.isFinite(registro.monto) ||
+    registro.monto < 0
+  ) {
+    mostrarMensaje(
+      "Completa correctamente todos los campos obligatorios.",
+      "error"
+    );
+    return;
+  }
+
+  const archivo = documento.files[0];
+
+  try {
+    validarArchivo(archivo);
+  } catch (error) {
+    mostrarMensaje(error.message, "error");
+    return;
+  }
+
+  const idEdicion = multaEditando;
+  const rutaAnterior = documentoAnterior;
+
+  guardar.disabled = true;
+  cancelar.disabled = true;
+  guardar.textContent = "Guardando...";
+
+  let rutaNueva = null;
+
+  try {
+    if (archivo) {
+      rutaNueva = await subirDocumento(archivo);
+      registro.documento_url = rutaNueva;
+    } else if (idEdicion) {
+      registro.documento_url = rutaAnterior;
+    }
+
+    let resultado;
+
+    if (idEdicion) {
+      resultado = await supabase
+        .from("multas")
+        .update(registro)
+        .eq("id", idEdicion);
+    } else {
+      resultado = await supabase
+        .from("multas")
+        .insert(registro);
+    }
+
+    if (resultado.error) throw resultado.error;
+
+    // Eliminar el archivo anterior solo después de guardar correctamente.
+    if (
+      idEdicion &&
+      archivo &&
+      rutaAnterior &&
+      rutaAnterior !== rutaNueva
+    ) {
+      await eliminarArchivoAntiguo(rutaAnterior);
+    }
+
+    limpiarFormulario();
+
+    await cargarMultas();
+
+    mostrarMensaje(
+      idEdicion
+        ? "La multa se actualizó correctamente."
+        : "La multa se registró correctamente.",
+      "exito"
+    );
+
+  } catch (error) {
+    console.error("Error al guardar multa:", error);
+
+    // Si la operación falla, intentar retirar el archivo recién subido.
+    if (rutaNueva) {
+      await eliminarArchivoAntiguo(rutaNueva);
+    }
+
+    mostrarMensaje(
+      error.message ||
+      "No se pudo guardar la multa. Comprueba los datos y los permisos.",
+      "error"
+    );
+
+  } finally {
+    guardar.disabled = false;
+    cancelar.disabled = false;
+    guardar.textContent = multaEditando
+      ? "Guardar cambios"
+      : "Registrar multa";
+  }
+});
+
+cancelar.addEventListener("click", () => {
+  limpiarFormulario();
+  ocultarMensaje();
+});
+
+async function eliminarMulta(m) {
+  const confirmar = confirm(
+    "¿Deseas eliminar la multa con folio " + m.folio + "?"
+  );
+
+  if (!confirmar) return;
+
+  try {
+    const { error } = await supabase
+      .from("multas")
+      .delete()
+      .eq("id", m.id);
+
+    if (error) throw error;
+
+    // Retirar la evidencia después de eliminar el registro.
+    if (m.documento_url) {
+      await eliminarArchivoAntiguo(m.documento_url);
+    }
+
+    await cargarMultas();
+
+    mostrarMensaje("Multa eliminada correctamente.", "exito");
+
+  } catch (error) {
+    console.error("Error al eliminar multa:", error);
+
+    mostrarMensaje(
+      error.message || "No se pudo eliminar la multa.",
+      "error"
+    );
+  }
+}
+
+async function iniciar() {
+  try {
+    const autorizado = await verificarAdministrador();
+
+    if (!autorizado) return;
+
+    await cargarVehiculos();
+    await cargarInfracciones();
+    await cargarMultas();
+
+  } catch (error) {
+    console.error("Error al iniciar módulo:", error);
+
+    mostrarMensaje(
+      "No se pudo cargar el módulo. Verifica que existan vehículos e infracciones y que los permisos estén configurados.",
+      "error"
+    );
+  }
+}
+
+iniciar();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101f32">
+  <title>Mi panel | CECyTO Vial</title>
+
+  <style>
+    :root {
+      --marino: #101f32;
+      --azul: #087fce;
+      --azul-oscuro: #003b75;
+      --turquesa: #40e0d0;
+      --fondo: #f2f7fc;
+      --texto: #263747;
+      --borde: #d9e6f1;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 15px 5%;
+      background: var(--marino);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .marca img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .marca span {
+      color: var(--turquesa);
+    }
+
+    .boton {
+      display: inline-block;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--azul);
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .boton:hover {
+      background: #0067ad;
+      transform: translateY(-1px);
+    }
+
+    .boton:disabled {
+      opacity: .6;
+      cursor: wait;
+      transform: none;
+    }
+
+    .boton-salir {
+      background: #b93838;
+    }
+
+    .boton-salir:hover {
+      background: #922626;
+    }
+
+    .contenedor {
+      width: min(1100px, 94%);
+      margin: 35px auto;
+    }
+
+    .bienvenida {
+      padding: 28px;
+      margin-bottom: 25px;
+      background: linear-gradient(120deg, #003b75, #087fce);
+      border-radius: 16px;
+      color: white;
+      box-shadow: 0 8px 25px #173c5b18;
+    }
+
+    .bienvenida h1 {
+      margin-bottom: 8px;
+      font-size: clamp(25px, 4vw, 34px);
+    }
+
+    .bienvenida p {
+      color: #e5f4ff;
+    }
+
+    .tarjeta {
+      padding: 25px;
+      margin-bottom: 23px;
+      background: white;
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      box-shadow: 0 5px 20px #173c5b0b;
+    }
+
+    .tarjeta h2 {
+      margin-bottom: 18px;
+      color: var(--azul-oscuro);
+      font-size: 22px;
+    }
+
+    .datos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .dato {
+      padding: 14px;
+      background: #f4f8fc;
+      border-radius: 9px;
+      overflow-wrap: anywhere;
+    }
+
+    .dato strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--azul-oscuro);
+      font-size: 13px;
+    }
+
+    .dato span {
+      font-size: 15px;
+    }
+
+    .vehiculo {
+      padding: 18px;
+      margin-bottom: 13px;
+      border: 1px solid var(--borde);
+      border-left: 4px solid var(--azul);
+      border-radius: 10px;
+      background: #fbfdff;
+    }
+
+    .vehiculo h3 {
+      margin-bottom: 8px;
+      color: var(--azul-oscuro);
+    }
+
+    .vehiculo p {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+
+    .placa {
+      display: inline-block;
+      padding: 5px 12px;
+      margin-bottom: 8px;
+      background: #e4f4ff;
+      color: var(--azul-oscuro);
+      border-radius: 6px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .tabla-contenedor {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 850px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--borde);
+      text-align: left;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #eaf5fc;
+      color: var(--azul-oscuro);
+      white-space: nowrap;
+    }
+
+    .estado,
+    .estado-comentario {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .pendiente {
+      background: #fff1d6;
+      color: #875500;
+    }
+
+    .pagada,
+    .atendido {
+      background: #dff5e7;
+      color: #17643c;
+    }
+
+    .en_revision,
+    .revisado {
+      background: #e5efff;
+      color: #20549b;
+    }
+
+    .cancelada {
+      background: #fce5e5;
+      color: #982c2c;
+    }
+
+    .vacio {
+      padding: 22px;
+      background: #f3f8fc;
+      border-radius: 9px;
+      color: #64778a;
+      text-align: center;
+    }
+
+    .mensaje {
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 9px;
+      background: #fff1e8;
+      color: #90441e;
+      text-align: center;
+    }
+
+    .mensaje-carga {
+      background: #eaf5fc;
+      color: var(--azul-oscuro);
+    }
+
+    .mensaje-correcto {
+      background: #e4f6e9;
+      color: #17643c;
+    }
+
+    .oculto {
+      display: none;
+    }
+
+    .documento-no-disponible {
+      color: #64778a;
+      font-size: 13px;
+    }
+
+    /* ACCESOS EDUCATIVOS */
+
+    .introduccion-accesos {
+      margin-bottom: 20px;
+      color: #64778a;
+      font-size: 14px;
+    }
+
+    .grid-accesos {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .acceso {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: 185px;
+      padding: 20px;
+      background: #f8fbff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--texto);
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+
+    .acceso:hover {
+      transform: translateY(-4px);
+      border-color: var(--azul);
+      box-shadow: 0 8px 20px #087fce18;
+    }
+
+    .acceso-icono {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      background: #e4f4ff;
+      border-radius: 12px;
+      font-size: 26px;
+    }
+
+    .acceso h3 {
+      margin-bottom: 6px;
+      color: var(--azul-oscuro);
+      font-size: 17px;
+    }
+
+    .acceso p {
+      color: #64778a;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .acceso-flecha {
+      margin-top: auto;
+      padding-top: 12px;
+      color: var(--azul);
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    /* CONTENIDO EDUCATIVO */
+
+    .publicacion {
+      padding: 20px;
+      margin-bottom: 15px;
+      background: #fbfdff;
+      border: 1px solid var(--borde);
+      border-left: 4px solid var(--azul);
+      border-radius: 10px;
+    }
+
+    .publicacion h3 {
+      color: var(--azul-oscuro);
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .categoria {
+      display: inline-block;
+      padding: 4px 10px;
+      margin-bottom: 10px;
+      background: #e4f4ff;
+      color: var(--azul-oscuro);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .texto-publicacion {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #425568;
+    }
+
+    /* COMENTARIOS */
+
+    .formulario-comentario {
+      margin-bottom: 25px;
+    }
+
+    .formulario-comentario label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--azul-oscuro);
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .formulario-comentario textarea {
+      width: 100%;
+      min-height: 125px;
+      padding: 13px;
+      border: 1px solid var(--borde);
+      border-radius: 9px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .formulario-comentario textarea:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3px #087fce18;
+    }
+
+    .contador {
+      display: block;
+      margin: 5px 0 13px;
+      color: #718397;
+      text-align: right;
+      font-size: 12px;
+    }
+
+    .comentario {
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fbfdff;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+    }
+
+    .comentario p {
+      margin: 10px 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .comentario-fecha {
+      color: #718397;
+      font-size: 12px;
+    }
+
+    footer {
+      padding: 25px;
+      margin-top: 45px;
+      background: var(--marino);
+      color: #dce8f3;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .etiqueta-demo {
+      display: inline-block;
+      margin: 0 0 10px 8px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: #fff1d6;
+      color: #875500;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 800px) {
+      .grid-accesos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .datos,
+      .grid-accesos {
+        grid-template-columns: 1fr;
+      }
+
+      .acceso {
+        min-height: 155px;
+      }
+
+      .tarjeta {
+        padding: 18px;
+      }
+
+      header {
+        padding: 13px 4%;
+      }
+
+      .marca {
+        font-size: 18px;
+      }
+
+      .marca img {
+        width: 42px;
+        height: 42px;
+      }
+
+      .bienvenida {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="marca">
+    <img src="logo cecyto.jpeg" alt="Logo CECyTO Vial">
+    <div>CECyTO <span>Vial</span></div>
+  </div>
+
+  <button class="boton boton-salir" id="cerrarSesion" type="button">
+    Cerrar sesión
+  </button>
+</header>
+
+<main class="contenedor">
+
+  <section class="bienvenida">
+    <h1>Mi panel de usuario</h1>
+    <p>Bienvenido a tu espacio personal de CECyTO Vial.</p>
+    <p>Consulta tus vehículos, revisa tus multas y aprende sobre seguridad vial.</p>
+  </section>
+
+  <div id="mensajeCarga" class="mensaje mensaje-carga">
+    Cargando tu información...
+  </div>
+
+  <!-- ACCESOS A LAS PAGINAS ORIGINALES -->
+
+  <section class="tarjeta">
+    <h2>Explora CECyTO Vial</h2>
+
+    <p class="introduccion-accesos">
+      ¡Aprende, practica y descubre! Entra a cualquiera de nuestras
+      secciones educativas para conocer más sobre seguridad vial.
+    </p>
+
+    <div class="grid-accesos">
+
+      <a href="senales.html" class="acceso">
+        <div class="acceso-icono">🚦</div>
+        <h3>Señales de tránsito</h3>
+        <p>Conoce las señales viales y aprende qué significa cada una.</p>
+        <span class="acceso-flecha">Explorar sección →</span>
+      </a>
+
+      <a href="reglamento.html" class="acceso">
+        <div class="acceso-icono">📘</div>
+        <h3>Reglamento vial</h3>
+        <p>Consulta las normas y reglas para circular de manera segura.</p>
+        <span class="acceso-flecha">Leer reglamento →</span>
+      </a>
+
+      <a href="infracciones.html" class="acceso">
+        <div class="acceso-icono">⚠️</div>
+        <h3>Infracciones y multas</h3>
+        <p>Infórmate sobre las infracciones y sus consecuencias.</p>
+        <span class="acceso-flecha">Conocer más →</span>
+      </a>
+
+      <a href="galeria.html" class="acceso">
+        <div class="acceso-icono">🖼️</div>
+        <h3>Galería multimedia</h3>
+        <p>Explora imágenes y material visual sobre educación vial.</p>
+        <span class="acceso-flecha">Ver galería →</span>
+      </a>
+
+      <a href="cuestionario.html" class="acceso">
+        <div class="acceso-icono">📝</div>
+        <h3>Cuestionario vial</h3>
+        <p>Pon a prueba tus conocimientos con nuestro quiz de seguridad vial.</p>
+        <span class="acceso-flecha">Contestar quiz →</span>
+      </a>
+
+      <a href="chatbot.html" class="acceso">
+        <div class="acceso-icono">🤖</div>
+        <h3>Asistente vial</h3>
+        <p>Resuelve tus dudas sobre tránsito con nuestro chatbot.</p>
+        <span class="acceso-flecha">Hablar con el asistente →</span>
+      </a>
+
+      <a href="sep.html" class="acceso">
+        <div class="acceso-icono">🏫</div>
+        <h3>Información de la SEP</h3>
+        <p>Consulta publicaciones y material informativo relacionado con la SEP.</p>
+        <span class="acceso-flecha">Consultar información →</span>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Mis datos personales</h2>
+    <div class="datos" id="datosUsuario"></div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Mis vehículos</h2>
+    <div id="listaVehiculos">
+      <p class="vacio">Cargando vehículos...</p>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Mis multas</h2>
+    <p style="margin-bottom:18px;color:#64778a;font-size:14px;">
+      Aquí puedes consultar las multas registradas para tus vehículos
+      y revisar los documentos de evidencia disponibles.
+    </p>
+
+    <div id="listaMultas">
+      <p class="vacio">Cargando multas...</p>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Material educativo</h2>
+
+    <p style="margin-bottom:18px;color:#64778a;font-size:14px;">
+      Consulta el material educativo publicado por el administrador
+      para aprender más sobre tránsito y seguridad vial.
+    </p>
+
+    <div id="listaContenido">
+      <p class="vacio">Cargando contenido educativo...</p>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Comparte tu opinión</h2>
+
+    <p style="margin-bottom:18px;color:#64778a;font-size:14px;">
+      ¿Tienes alguna sugerencia, duda o comentario sobre CECyTO Vial?
+      Escríbenos. Tu opinión nos ayuda a mejorar.
+    </p>
+
+    <form id="formularioComentario" class="formulario-comentario">
+
+      <label for="textoComentario">Tu comentario</label>
+
+      <textarea
+        id="textoComentario"
+        maxlength="2000"
+        placeholder="Escribe aquí tu comentario..."
+        required
+      ></textarea>
+
+      <span class="contador" id="contadorComentario">
+        0 / 2000 caracteres
+      </span>
+
+      <button class="boton" id="enviarComentario" type="submit">
+        Enviar comentario
+      </button>
+
+    </form>
+
+    <div id="mensajeComentario" class="oculto"></div>
+
+    <h2 style="font-size:19px;margin-top:25px;">
+      Mis comentarios enviados
+    </h2>
+
+    <div id="listaComentarios">
+      <p class="vacio">Cargando comentarios...</p>
+    </div>
+  </section>
+
+  <p style="text-align:center;margin:25px 0;">
+    <a href="index.html" class="boton">Volver al inicio</a>
+  </p>
+
+</main>
+
+<footer>
+  CECyTO Vial · Proyecto educativo de seguridad vial.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+"use strict";
+
+const clienteSupabase = window.cecytoSupabase || null;
+
+const $ = id => document.getElementById(id);
+
+const mensajeCarga = $("mensajeCarga");
+const datosUsuario = $("datosUsuario");
+const listaVehiculos = $("listaVehiculos");
+const listaMultas = $("listaMultas");
+const listaContenido = $("listaContenido");
+const listaComentarios = $("listaComentarios");
+
+const botonCerrarSesion = $("cerrarSesion");
+const formularioComentario = $("formularioComentario");
+const textoComentario = $("textoComentario");
+const enviarComentario = $("enviarComentario");
+const mensajeComentario = $("mensajeComentario");
+const contadorComentario = $("contadorComentario");
+
+let usuarioActualId = null;
+
+/*
+  DATOS DE DEMOSTRACIÓN
+
+  Solo se muestran en esta página cuando no hay registros reales
+  o cuando una consulta falla.
+
+  No se insertan, actualizan ni eliminan datos en Supabase.
+*/
+
+const vehiculosDemo = [
+  {
+    id: "demo-v1",
+    placa: "VVL-204-A",
+    marca: "Nissan",
+    modelo: "Versa 2021",
+    color: "Gris"
+  },
+  {
+    id: "demo-v2",
+    placa: "MEX-731-B",
+    marca: "Italika",
+    modelo: "FT150",
+    color: "Negro con rojo"
+  }
+];
+
+const multasDemo = [
+  {
+    folio: "DEMO-001",
+    vehiculo_id: "demo-v1",
+    motivo: "Estacionarse en zona prohibida",
+    fecha_infraccion: "2026-10-18",
+    monto: 650,
+    estado: "pendiente"
+  },
+  {
+    folio: "DEMO-002",
+    vehiculo_id: "demo-v2",
+    motivo: "No respetar señal restrictiva",
+    fecha_infraccion: "2026-09-04",
+    monto: 480,
+    estado: "pagada"
+  }
+];
+
+const contenidoDemo = [
+  {
+    categoria: "Prevención",
+    titulo: "La importancia del cinturón de seguridad",
+    contenido: "El cinturón de seguridad reduce el riesgo de lesiones en caso de una frenada brusca o un siniestro vial. Todas las personas dentro del vehículo deben utilizarlo correctamente durante cada trayecto."
+  },
+  {
+    categoria: "Señalización",
+    titulo: "Respeta los señalamientos de tránsito",
+    contenido: "Las señales preventivas advierten sobre posibles riesgos; las restrictivas indican límites u obligaciones y las informativas orientan a las personas usuarias de la vía. Observa siempre el entorno y respeta las indicaciones."
+  },
+  {
+    categoria: "Movilidad segura",
+    titulo: "Convivencia entre conductores y peatones",
+    contenido: "Mantén una velocidad adecuada, cede el paso en los cruces peatonales y evita distracciones. La seguridad vial es una responsabilidad compartida."
+  }
+];
+
+/* CREAR DATOS PERSONALES */
+
+function crearDato(etiqueta, valor) {
+  const contenedor = document.createElement("div");
+  contenedor.className = "dato";
+
+  const titulo = document.createElement("strong");
+  titulo.textContent = etiqueta;
+
+  const texto = document.createElement("span");
+  texto.textContent = valor || "No disponible";
+
+  contenedor.append(titulo, texto);
+
+  return contenedor;
+}
+
+/* MENSAJES GENERALES */
+
+function mostrarMensaje(texto, tipo = "error") {
+  mensajeCarga.textContent = texto;
+  mensajeCarga.className = "mensaje";
+
+  if (tipo === "carga") {
+    mensajeCarga.classList.add("mensaje-carga");
+  }
+
+  if (tipo === "correcto") {
+    mensajeCarga.classList.add("mensaje-correcto");
+  }
+}
+
+function ocultarMensaje() {
+  mensajeCarga.classList.add("oculto");
+}
+
+function mostrarMensajeComentario(texto, tipo = "error") {
+  mensajeComentario.textContent = texto;
+  mensajeComentario.className = "mensaje";
+
+  if (tipo === "correcto") {
+    mensajeComentario.classList.add("mensaje-correcto");
+  }
+}
+
+function ocultarMensajeComentario() {
+  mensajeComentario.classList.add("oculto");
+}
+
+/* FORMATO DE FECHAS Y DINERO */
+
+function formatoFecha(fecha) {
+  if (!fecha) return "No disponible";
+
+  const d = new Date(fecha);
+
+  return Number.isNaN(d.getTime())
+    ? "No disponible"
+    : d.toLocaleDateString("es-MX");
+}
+
+function formatoFechaHora(fecha) {
+  if (!fecha) return "Fecha no disponible";
+
+  const d = new Date(fecha);
+
+  return Number.isNaN(d.getTime())
+    ? "Fecha no disponible"
+    : d.toLocaleString("es-MX");
+}
+
+function formatoMonto(monto) {
+  return Number(monto || 0).toLocaleString("es-MX", {
+    style: "currency",
+    currency: "MXN"
+  });
+}
+
+/* ESTADOS DE LAS MULTAS */
+
+function crearEstado(estado) {
+  const el = document.createElement("span");
+
+  const permitidos = [
+    "pendiente",
+    "pagada",
+    "en_revision",
+    "cancelada"
+  ];
+
+  const seguro = permitidos.includes(estado) ? estado : "";
+
+  el.className = "estado " + seguro;
+  el.textContent = (estado || "Sin estado").replace("_", " ");
+
+  return el;
+}
+
+/* ETIQUETA PARA IDENTIFICAR DATOS SIMULADOS */
+
+function agregarEtiquetaDemo(contenedor) {
+  const etiqueta = document.createElement("span");
+
+  etiqueta.className = "etiqueta-demo";
+  etiqueta.textContent = "Datos de demostración";
+
+  contenedor.appendChild(etiqueta);
+}
+
+/* MOSTRAR VEHÍCULOS */
+
+function mostrarVehiculos(data, esDemo = false) {
+  listaVehiculos.replaceChildren();
+
+  if (!data || data.length === 0) {
+    const p = document.createElement("p");
+    p.className = "vacio";
+    p.textContent = "Todavía no tienes vehículos registrados.";
+
+    listaVehiculos.appendChild(p);
+    return;
+  }
+
+  data.forEach(vehiculo => {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "vehiculo";
+
+    const placa = document.createElement("span");
+    placa.className = "placa";
+    placa.textContent = vehiculo.placa || "Sin placa";
+
+    const titulo = document.createElement("h3");
+    titulo.textContent =
+      [vehiculo.marca, vehiculo.modelo].filter(Boolean).join(" ") ||
+      "Vehículo registrado";
+
+    const color = document.createElement("p");
+    color.textContent = "Color: " + (vehiculo.color || "No disponible");
+
+    tarjeta.append(placa, titulo, color);
+
+    if (esDemo) {
+      agregarEtiquetaDemo(tarjeta);
+    }
+
+    listaVehiculos.appendChild(tarjeta);
+  });
+}
+
+/* MOSTRAR TABLA DE MULTAS */
+
+function crearTablaMultas(multas, vehiculos, esDemo = false) {
+  listaMultas.replaceChildren();
+
+  if (!multas || multas.length === 0) {
+    const p = document.createElement("p");
+    p.className = "vacio";
+    p.textContent = "No tienes multas registradas actualmente.";
+
+    listaMultas.appendChild(p);
+    return;
+  }
+
+  const contenedor = document.createElement("div");
+  contenedor.className = "tabla-contenedor";
+
+  const tabla = document.createElement("table");
+  const encabezado = document.createElement("thead");
+  const filaEncabezado = document.createElement("tr");
+
+  [
+    "Folio",
+    "Placa",
+    "Motivo",
+    "Fecha",
+    "Monto",
+    "Estado",
+    "Documento"
+  ].forEach(texto => {
+    const th = document.createElement("th");
+    th.textContent = texto;
+    filaEncabezado.appendChild(th);
+  });
+
+  encabezado.appendChild(filaEncabezado);
+
+  const cuerpo = document.createElement("tbody");
+
+  multas.forEach(multa => {
+    const fila = document.createElement("tr");
+
+    const vehiculo = vehiculos.find(
+      v => String(v.id) === String(multa.vehiculo_id)
+    );
+
+    const valores = [
+      multa.folio || "No disponible",
+      vehiculo?.placa || "No disponible",
+      multa.motivo || multa.descripcion || "Sin descripción",
+      formatoFecha(multa.fecha_infraccion),
+      formatoMonto(multa.monto)
+    ];
+
+    valores.forEach(valor => {
+      const celda = document.createElement("td");
+      celda.textContent = valor;
+      fila.appendChild(celda);
+    });
+
+    const celdaEstado = document.createElement("td");
+    celdaEstado.appendChild(crearEstado(multa.estado));
+    fila.appendChild(celdaEstado);
+
+    const celdaDocumento = document.createElement("td");
+    const textoDocumento = document.createElement("span");
+
+    textoDocumento.className = "documento-no-disponible";
+
+    textoDocumento.textContent = multa.documento_url
+      ? "Consulta el documento en tu cuenta"
+      : "Sin documento";
+
+    celdaDocumento.appendChild(textoDocumento);
+    fila.appendChild(celdaDocumento);
+
+    cuerpo.appendChild(fila);
+  });
+
+  tabla.append(encabezado, cuerpo);
+  contenedor.appendChild(tabla);
+  listaMultas.appendChild(contenedor);
+
+  if (esDemo) {
+    agregarEtiquetaDemo(listaMultas);
+  }
+}
+
+/* CARGAR MATERIAL EDUCATIVO */
+
+function mostrarContenido(data, esDemo = false) {
+  listaContenido.replaceChildren();
+
+  data.forEach(publicacion => {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "publicacion";
+
+    const categoria = document.createElement("span");
+    categoria.className = "categoria";
+    categoria.textContent = publicacion.categoria || "General";
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = publicacion.titulo || "Material educativo";
+
+    const contenido = document.createElement("p");
+    contenido.className = "texto-publicacion";
+    contenido.textContent = publicacion.contenido || "";
+
+    tarjeta.append(categoria, titulo, contenido);
+
+    if (esDemo) {
+      agregarEtiquetaDemo(tarjeta);
+    }
+
+    listaContenido.appendChild(tarjeta);
+  });
+}
+
+async function cargarContenidoEducativo() {
+  try {
+    const { data, error } = await clienteSupabase
+      .from("contenido_educativo")
+      .select("id,titulo,categoria,contenido,orden,actualizado_en")
+      .eq("publicado", true)
+      .order("orden", { ascending: true })
+      .order("actualizado_en", { ascending: false });
+
+    if (error) throw error;
+
+    if (data && data.length > 0) {
+      mostrarContenido(data);
+    } else {
+      mostrarContenido(contenidoDemo, true);
+    }
+
+  } catch (error) {
+    console.warn("Se muestra contenido de ejemplo:", error);
+    mostrarContenido(contenidoDemo, true);
+  }
+}
+
+/* OBTENER DOCUMENTOS PRIVADOS */
+
+async function crearEnlaceDocumento(ruta) {
+  if (!ruta || !clienteSupabase) return null;
+
+  try {
+    const { data, error } = await clienteSupabase.storage
+      .from("documentos-multas")
+      .createSignedUrl(ruta, 3600);
+
+    if (error) throw error;
+
+    return data?.signedUrl || null;
+
+  } catch (error) {
+    console.warn("No se pudo obtener el documento:", error);
+    return null;
+  }
+}
+
+/* CARGAR HISTORIAL DE COMENTARIOS */
+
+async function cargarMisComentarios() {
+  const { data, error } = await clienteSupabase
+    .from("comentarios")
+    .select("id,mensaje,estado,creado_en")
+    .eq("usuario_id", usuarioActualId)
+    .order("creado_en", { ascending: false });
+
+  if (error) throw error;
+
+  listaComentarios.replaceChildren();
+
+  if (!data || data.length === 0) {
+    const vacio = document.createElement("p");
+    vacio.className = "vacio";
+    vacio.textContent = "Todavía no has enviado comentarios.";
+
+    listaComentarios.appendChild(vacio);
+    return;
+  }
+
+  data.forEach(comentario => {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "comentario";
+
+    const fecha = document.createElement("span");
+    fecha.className = "comentario-fecha";
+    fecha.textContent =
+      "Enviado: " + formatoFechaHora(comentario.creado_en);
+
+    const texto = document.createElement("p");
+    texto.textContent = comentario.mensaje || "";
+
+    const estado = document.createElement("span");
+
+    const permitidos = [
+      "pendiente",
+      "revisado",
+      "atendido"
+    ];
+
+    const estadoSeguro = permitidos.includes(comentario.estado)
+      ? comentario.estado
+      : "pendiente";
+
+    estado.className = "estado-comentario " + estadoSeguro;
+    estado.textContent = estadoSeguro.replace("_", " ");
+
+    tarjeta.append(fecha, texto, estado);
+    listaComentarios.appendChild(tarjeta);
+  });
+}
+
+/* CONTADOR DE COMENTARIOS */
+
+textoComentario.addEventListener("input", () => {
+  contadorComentario.textContent =
+    textoComentario.value.length + " / 2000 caracteres";
+});
+
+/* ENVIAR COMENTARIOS */
+
+formularioComentario.addEventListener("submit", async evento => {
+  evento.preventDefault();
+
+  if (!clienteSupabase || !usuarioActualId) {
+    mostrarMensajeComentario(
+      "No se pudo identificar tu sesión. Vuelve a iniciar sesión."
+    );
+    return;
+  }
+
+  const mensaje = textoComentario.value.trim();
+
+  if (!mensaje) {
+    mostrarMensajeComentario(
+      "Escribe un comentario antes de enviarlo."
+    );
+    return;
+  }
+
+  enviarComentario.disabled = true;
+  enviarComentario.textContent = "Enviando...";
+
+  ocultarMensajeComentario();
+
+  try {
+    const { error } = await clienteSupabase
+      .from("comentarios")
+      .insert({
+        usuario_id: usuarioActualId,
+        mensaje: mensaje
+      });
+
+    if (error) throw error;
+
+    textoComentario.value = "";
+    contadorComentario.textContent = "0 / 2000 caracteres";
+
+    mostrarMensajeComentario(
+      "¡Tu comentario se envió correctamente! Gracias por compartir tu opinión.",
+      "correcto"
+    );
+
+    await cargarMisComentarios();
+
+  } catch (error) {
+    console.error("Error al enviar comentario:", error);
+
+    mostrarMensajeComentario(
+      "No se pudo enviar tu comentario. Intenta nuevamente."
+    );
+
+  } finally {
+    enviarComentario.disabled = false;
+    enviarComentario.textContent = "Enviar comentario";
+  }
+});
+
+/* CARGAR PANEL COMPLETO */
+
+async function cargarPanel() {
+  if (!clienteSupabase) {
+    mostrarMensaje(
+      "No se pudo conectar con Supabase. Verifica supabase-config.js."
+    );
+    return;
+  }
+
+  mostrarMensaje("Cargando tu información...", "carga");
+
+  try {
+    const {
+      data: sesionData,
+      error: sesionError
+    } = await clienteSupabase.auth.getUser();
+
+    if (sesionError || !sesionData?.user) {
+      window.location.replace("user-login.html");
+      return;
+    }
+
+    const usuario = sesionData.user;
+    usuarioActualId = usuario.id;
+
+    /* PERFIL */
+
+    const {
+      data: perfil,
+      error: perfilError
+    } = await clienteSupabase
+      .from("perfiles")
+      .select("nombre_completo,username,correo_contacto,rol")
+      .eq("id", usuario.id)
+      .single();
+
+    if (perfilError || !perfil) {
+      throw new Error("No se pudo cargar tu perfil.");
+    }
+
+    if (perfil.rol !== "usuario") {
+      window.location.replace("admin-login.html");
+      return;
+    }
+
+    datosUsuario.replaceChildren(
+      crearDato("Nombre completo", perfil.nombre_completo),
+      crearDato("Nombre de usuario", perfil.username),
+      crearDato("Correo de contacto", perfil.correo_contacto)
+    );
+
+    /* CONTENIDO EDUCATIVO */
+
+    await cargarContenidoEducativo();
+
+    /* COMENTARIOS */
+
+    try {
+      await cargarMisComentarios();
+
+    } catch (error) {
+      console.warn(
+        "No se pudo cargar el historial de comentarios:",
+        error
+      );
+
+      listaComentarios.innerHTML =
+        '<p class="vacio">No fue posible cargar tu historial de comentarios.</p>';
+    }
+
+    /* VEHÍCULOS */
+
+    let vehiculos = [];
+    let vehiculosDemoActivos = false;
+
+    try {
+      const resultado = await clienteSupabase
+        .from("vehiculos")
+        .select("id,placa,marca,modelo,color")
+        .eq("propietario_id", usuario.id)
+        .order("fecha_registro", { ascending: false });
+
+      if (resultado.error) {
+        throw resultado.error;
+      }
+
+      vehiculos = resultado.data || [];
+
+    } catch (error) {
+      console.warn("No se pudieron consultar vehículos:", error);
+      vehiculosDemoActivos = true;
+    }
+
+    if (!vehiculos.length) {
+      vehiculos = vehiculosDemo;
+      vehiculosDemoActivos = true;
+    }
+
+    mostrarVehiculos(vehiculos, vehiculosDemoActivos);
+
+    /* MULTAS */
+
+    let multas = [];
+    let multasDemoActivas = false;
+
+    if (vehiculosDemoActivos) {
+      multas = multasDemo;
+      multasDemoActivas = true;
+
+    } else {
+      try {
+        const idsVehiculos = vehiculos.map(v => v.id);
+
+        if (idsVehiculos.length > 0) {
+          const resultado = await clienteSupabase
+            .from("multas")
+            .select(`
+              id,
+              folio,
+              motivo,
+              descripcion,
+              monto,
+              estado,
+              fecha_infraccion,
+              vehiculo_id,
+              documento_url
+            `)
+            .in("vehiculo_id", idsVehiculos)
+            .order("fecha_infraccion", { ascending: false });
+
+          if (resultado.error) {
+            throw resultado.error;
+          }
+
+          multas = resultado.data || [];
+        }
+
+      } catch (error) {
+        console.warn("No se pudieron consultar multas:", error);
+        multasDemoActivas = true;
+      }
+
+      if (!multas.length) {
+        multas = multasDemo;
+        multasDemoActivas = true;
+      }
+    }
+
+    crearTablaMultas(
+      multas,
+      vehiculos,
+      multasDemoActivas
+    );
+
+    /* AVISO FINAL */
+
+    if (vehiculosDemoActivos || multasDemoActivas) {
+      mostrarMensaje(
+        "Panel cargado. Algunos apartados muestran datos de demostración; no son registros oficiales.",
+        "correcto"
+      );
+
+    } else {
+      ocultarMensaje();
+    }
+
+  } catch (error) {
+    console.error("Error al cargar el panel:", error);
+
+    mostrarMensaje(
+      "No se pudo cargar tu perfil. Verifica tu conexión o contacta al administrador."
+    );
+  }
+}
+
+/* CERRAR SESIÓN */
+
+botonCerrarSesion.addEventListener("click", async () => {
+  if (!clienteSupabase || botonCerrarSesion.disabled) {
+    return;
+  }
+
+  botonCerrarSesion.disabled = true;
+  botonCerrarSesion.textContent = "Cerrando sesión...";
+
+  try {
+    const { error } = await clienteSupabase.auth.signOut();
+
+    if (error) {
+      throw error;
+    }
+
+    window.location.replace("user-login.html");
+
+  } catch (error) {
+    console.error("Error al cerrar sesión:", error);
+
+    alert("No se pudo cerrar la sesión. Intenta nuevamente.");
+
+    botonCerrarSesion.disabled = false;
+    botonCerrarSesion.textContent = "Cerrar sesión";
+  }
+});
+
+/* INICIAR PANEL */
+
+cargarPanel();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,770 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101f32">
+  <title>Panel administrador | CECyTO Vial</title>
+
+  <style>
+    :root {
+      --marino: #101f32;
+      --azul: #087fce;
+      --azul-oscuro: #003b75;
+      --turquesa: #40e0d0;
+      --fondo: #f2f7fc;
+      --borde: #dce7f0;
+      --texto: #263747;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    header {
+      background: var(--marino);
+      color: white;
+      padding: 14px 4%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .marca img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .marca span {
+      color: var(--turquesa);
+    }
+
+    .boton {
+      display: inline-block;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 7px;
+      background: var(--azul);
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .boton:hover {
+      background: #0067ad;
+      transform: translateY(-1px);
+    }
+
+    .boton:disabled {
+      opacity: .65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .salir {
+      background: #b93838;
+    }
+
+    .salir:hover {
+      background: #922626;
+    }
+
+    .estructura {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      min-height: calc(100vh - 76px);
+    }
+
+    aside {
+      padding: 25px 15px;
+      background: white;
+      border-right: 1px solid var(--borde);
+    }
+
+    .titulo-menu {
+      margin: 5px 10px 15px;
+      color: #8294a5;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .menu a {
+      display: block;
+      padding: 12px;
+      margin-bottom: 6px;
+      border-radius: 7px;
+      color: #344c60;
+      text-decoration: none;
+      font-size: 14px;
+      transition: .2s;
+    }
+
+    .menu a:hover,
+    .menu a.activo {
+      background: #eaf5fc;
+      color: var(--azul-oscuro);
+      font-weight: bold;
+    }
+
+    main {
+      min-width: 0;
+      padding: 30px;
+    }
+
+    .encabezado {
+      margin-bottom: 25px;
+    }
+
+    .encabezado h1 {
+      color: var(--azul-oscuro);
+      font-size: 29px;
+      margin-bottom: 5px;
+    }
+
+    .encabezado p {
+      color: #718397;
+      font-size: 14px;
+    }
+
+    .estadisticas {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+      margin-bottom: 25px;
+    }
+
+    .estadistica {
+      padding: 22px;
+      background: white;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      box-shadow: 0 4px 15px #173c5b09;
+    }
+
+    .estadistica p {
+      color: #718397;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .estadistica strong {
+      color: var(--azul-oscuro);
+      font-size: 30px;
+    }
+
+    .seccion {
+      padding: 23px;
+      margin-bottom: 22px;
+      background: white;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      box-shadow: 0 4px 15px #173c5b08;
+    }
+
+    .seccion h2 {
+      color: var(--azul-oscuro);
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+
+    .accesos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .acceso {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid var(--borde);
+      border-radius: 9px;
+      text-decoration: none;
+      color: var(--texto);
+      transition: .2s;
+      min-height: 125px;
+    }
+
+    .acceso:hover {
+      border-color: var(--azul);
+      background: #f5faff;
+      transform: translateY(-2px);
+    }
+
+    .acceso strong {
+      display: block;
+      color: var(--azul-oscuro);
+      margin-bottom: 6px;
+      font-size: 16px;
+    }
+
+    .acceso span {
+      display: block;
+      color: #718397;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .acceso .ir {
+      color: var(--azul);
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .tabla-contenedor {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 600px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--borde);
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: #eaf5fc;
+      color: var(--azul-oscuro);
+    }
+
+    .vacio {
+      padding: 18px;
+      background: #f3f8fc;
+      color: #718397;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .mensaje {
+      padding: 13px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      background: #fff1e8;
+      color: #90441e;
+      font-size: 14px;
+    }
+
+    .oculto {
+      display: none;
+    }
+
+    .nota {
+      color: #718397;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    @media(max-width: 850px) {
+      .estructura {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        border-right: none;
+        border-bottom: 1px solid var(--borde);
+        padding: 12px;
+      }
+
+      .menu {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+      }
+
+      .menu a {
+        white-space: nowrap;
+      }
+
+      .titulo-menu {
+        display: none;
+      }
+
+      main {
+        padding: 20px;
+      }
+    }
+
+    @media(max-width: 600px) {
+      .estadisticas {
+        grid-template-columns: 1fr;
+      }
+
+      .accesos {
+        grid-template-columns: 1fr;
+      }
+
+      .encabezado h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="marca">
+    <img src="logo cecyto.jpeg" alt="Logo CECyTO Vial">
+    <div>CECyTO <span>Vial</span></div>
+  </div>
+
+  <button class="boton salir" id="cerrarSesion" type="button">
+    Cerrar sesión
+  </button>
+</header>
+
+<div class="estructura">
+
+  <aside>
+    <p class="titulo-menu">Administración</p>
+
+    <nav class="menu">
+      <a href="#inicio" class="activo">Inicio</a>
+      <a href="admin-usuarios.html">Usuarios</a>
+      <a href="admin-vehiculos.html">Vehículos</a>
+      <a href="admin-multas.html">Multas</a>
+      <a href="admin-infracciones.html">Infracciones</a>
+      <a href="admin-sep.html">Contenido SEP</a>
+      <a href="admin-contenido.html">Contenido educativo</a>
+      <a href="admin-comentarios.html">Comentarios</a>
+      <a href="index.html">Sitio principal</a>
+    </nav>
+  </aside>
+
+  <main id="inicio">
+
+    <section class="encabezado">
+      <h1>Panel de administración</h1>
+      <p id="bienvenida">
+        Bienvenido al sistema de gestión de CECyTO Vial.
+      </p>
+    </section>
+
+    <div id="mensajeCarga" class="mensaje">
+      Verificando permisos y cargando información...
+    </div>
+
+    <section class="estadisticas">
+
+      <article class="estadistica">
+        <p>Usuarios registrados</p>
+        <strong id="totalUsuarios">—</strong>
+      </article>
+
+      <article class="estadistica">
+        <p>Vehículos registrados</p>
+        <strong id="totalVehiculos">—</strong>
+      </article>
+
+      <article class="estadistica">
+        <p>Multas registradas</p>
+        <strong id="totalMultas">—</strong>
+      </article>
+
+    </section>
+
+    <section class="seccion">
+      <h2>Gestión del sistema</h2>
+
+      <div class="accesos">
+
+        <a href="admin-usuarios.html" class="acceso">
+          <div>
+            <strong>Gestión de usuarios</strong>
+            <span>Consultar cuentas, buscar usuarios y actualizar sus datos.</span>
+          </div>
+          <span class="ir">Administrar usuarios →</span>
+        </a>
+
+        <a href="admin-vehiculos.html" class="acceso">
+          <div>
+            <strong>Gestión de vehículos</strong>
+            <span>Registrar placas, editar vehículos y asignar propietarios.</span>
+          </div>
+          <span class="ir">Administrar vehículos →</span>
+        </a>
+
+        <a href="admin-multas.html" class="acceso">
+          <div>
+            <strong>Gestión de multas</strong>
+            <span>Registrar multas, modificar estados y adjuntar evidencias.</span>
+          </div>
+          <span class="ir">Administrar multas →</span>
+        </a>
+
+        <a href="admin-infracciones.html" class="acceso">
+          <div>
+            <strong>Catálogo de infracciones</strong>
+            <span>Agregar, modificar y eliminar infracciones y sus montos.</span>
+          </div>
+          <span class="ir">Administrar infracciones →</span>
+        </a>
+
+        <a href="admin-sep.html" class="acceso">
+          <div>
+            <strong>Contenido SEP</strong>
+            <span>Gestionar documentos, publicaciones y enlaces oficiales.</span>
+          </div>
+          <span class="ir">Administrar contenido →</span>
+        </a>
+
+        <a href="admin-contenido.html" class="acceso">
+          <div>
+            <strong>Contenido educativo</strong>
+            <span>Crear, editar, publicar y eliminar temas de educación vial para los usuarios.</span>
+          </div>
+          <span class="ir">Administrar contenido educativo →</span>
+        </a>
+
+        <a href="admin-comentarios.html" class="acceso">
+          <div>
+            <strong>Comentarios de usuarios</strong>
+            <span>Consultar los comentarios recibidos, revisar mensajes y gestionar su estado.</span>
+          </div>
+          <span class="ir">Administrar comentarios →</span>
+        </a>
+
+      </div>
+    </section>
+
+    <section class="seccion" id="usuarios">
+      <h2>Usuarios registrados</h2>
+      <div id="tablaUsuarios">
+        <p class="vacio">Cargando usuarios...</p>
+      </div>
+      <p class="nota">
+        Para editar la información de una cuenta, entra a Gestión de usuarios.
+      </p>
+    </section>
+
+    <section class="seccion" id="vehiculos">
+      <h2>Vehículos registrados</h2>
+      <div id="tablaVehiculos">
+        <p class="vacio">Cargando vehículos...</p>
+      </div>
+      <p class="nota">
+        Para registrar o modificar vehículos, entra a Gestión de vehículos.
+      </p>
+    </section>
+
+    <section class="seccion" id="multas">
+      <h2>Multas registradas</h2>
+      <div id="tablaMultas">
+        <p class="vacio">Cargando multas...</p>
+      </div>
+      <p class="nota">
+        Para registrar, editar o eliminar multas, entra a Gestión de multas.
+      </p>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+const clienteSupabase = window.cecytoSupabase;
+
+const mensajeCarga = document.getElementById("mensajeCarga");
+const botonCerrarSesion = document.getElementById("cerrarSesion");
+
+function mostrarError(texto) {
+  mensajeCarga.textContent = texto;
+  mensajeCarga.classList.remove("oculto");
+}
+
+function ocultarMensaje() {
+  mensajeCarga.classList.add("oculto");
+}
+
+function crearTabla(contenedorId, columnas, registros) {
+  const contenedor = document.getElementById(contenedorId);
+  contenedor.replaceChildren();
+
+  if (!registros || registros.length === 0) {
+    const vacio = document.createElement("p");
+    vacio.className = "vacio";
+    vacio.textContent = "No hay registros disponibles.";
+    contenedor.appendChild(vacio);
+    return;
+  }
+
+  const envoltura = document.createElement("div");
+  envoltura.className = "tabla-contenedor";
+
+  const tabla = document.createElement("table");
+  const encabezado = document.createElement("thead");
+  const filaEncabezado = document.createElement("tr");
+
+  columnas.forEach(columna => {
+    const th = document.createElement("th");
+    th.textContent = columna.etiqueta;
+    filaEncabezado.appendChild(th);
+  });
+
+  encabezado.appendChild(filaEncabezado);
+
+  const cuerpo = document.createElement("tbody");
+
+  registros.forEach(registro => {
+    const fila = document.createElement("tr");
+
+    columnas.forEach(columna => {
+      const celda = document.createElement("td");
+      const valor = columna.obtener(registro);
+
+      celda.textContent =
+        valor === null || valor === undefined || valor === ""
+          ? "—"
+          : String(valor);
+
+      fila.appendChild(celda);
+    });
+
+    cuerpo.appendChild(fila);
+  });
+
+  tabla.append(encabezado, cuerpo);
+  envoltura.appendChild(tabla);
+  contenedor.appendChild(envoltura);
+}
+
+async function cargarPanel() {
+  if (!clienteSupabase) {
+    mostrarError("No se pudo conectar con Supabase.");
+    return;
+  }
+
+  try {
+    const { data: sesionData, error: sesionError } =
+      await clienteSupabase.auth.getUser();
+
+    if (sesionError || !sesionData.user) {
+      window.location.replace("admin-login.html");
+      return;
+    }
+
+    const usuario = sesionData.user;
+
+    const { data: perfil, error: perfilError } = await clienteSupabase
+      .from("perfiles")
+      .select("nombre_completo, username, rol")
+      .eq("id", usuario.id)
+      .single();
+
+    if (perfilError || !perfil || perfil.rol !== "administrador") {
+      await clienteSupabase.auth.signOut();
+      window.location.replace("admin-login.html");
+      return;
+    }
+
+    document.getElementById("bienvenida").textContent =
+      "Bienvenido, " + (perfil.nombre_completo || perfil.username) +
+      ". Desde aquí puedes administrar el sistema.";
+
+    const resultados = await Promise.all([
+      clienteSupabase.from("perfiles")
+        .select("id, nombre_completo, username, correo_contacto, rol, fecha_registro")
+        .order("fecha_registro", { ascending: false }),
+
+      clienteSupabase.from("vehiculos")
+        .select("id, placa, marca, modelo, color, propietario_id")
+        .order("fecha_registro", { ascending: false }),
+
+      clienteSupabase.from("multas")
+        .select("id, folio, motivo, monto, estado, fecha_infraccion, vehiculo_id")
+        .order("fecha_infraccion", { ascending: false })
+    ]);
+
+    const [usuariosResult, vehiculosResult, multasResult] = resultados;
+
+    if (usuariosResult.error) throw usuariosResult.error;
+    if (vehiculosResult.error) throw vehiculosResult.error;
+    if (multasResult.error) throw multasResult.error;
+
+    const usuarios = usuariosResult.data || [];
+    const vehiculos = vehiculosResult.data || [];
+    const multas = multasResult.data || [];
+
+    document.getElementById("totalUsuarios").textContent =
+      usuarios.filter(u => u.rol === "usuario").length;
+
+    document.getElementById("totalVehiculos").textContent =
+      vehiculos.length;
+
+    document.getElementById("totalMultas").textContent =
+      multas.length;
+
+    crearTabla("tablaUsuarios", [
+      {
+        etiqueta: "Nombre",
+        obtener: r => r.nombre_completo
+      },
+      {
+        etiqueta: "Usuario",
+        obtener: r => r.username
+      },
+      {
+        etiqueta: "Correo",
+        obtener: r => r.correo_contacto
+      },
+      {
+        etiqueta: "Rol",
+        obtener: r => r.rol
+      }
+    ], usuarios);
+
+    crearTabla("tablaVehiculos", [
+      {
+        etiqueta: "Placa",
+        obtener: r => r.placa
+      },
+      {
+        etiqueta: "Marca",
+        obtener: r => r.marca
+      },
+      {
+        etiqueta: "Modelo",
+        obtener: r => r.modelo
+      },
+      {
+        etiqueta: "Color",
+        obtener: r => r.color
+      },
+      {
+        etiqueta: "Propietario",
+        obtener: r => {
+          const propietario = usuarios.find(
+            u => u.id === r.propietario_id
+          );
+
+          return propietario
+            ? propietario.nombre_completo || propietario.username
+            : "No disponible";
+        }
+      }
+    ], vehiculos);
+
+    crearTabla("tablaMultas", [
+      {
+        etiqueta: "Folio",
+        obtener: r => r.folio
+      },
+      {
+        etiqueta: "Placa",
+        obtener: r => {
+          const v = vehiculos.find(
+            x => x.id === r.vehiculo_id
+          );
+
+          return v ? v.placa : "No disponible";
+        }
+      },
+      {
+        etiqueta: "Motivo",
+        obtener: r => r.motivo
+      },
+      {
+        etiqueta: "Monto",
+        obtener: r =>
+          Number(r.monto || 0).toLocaleString("es-MX", {
+            style: "currency",
+            currency: "MXN"
+          })
+      },
+      {
+        etiqueta: "Estado",
+        obtener: r => r.estado
+      },
+      {
+        etiqueta: "Fecha",
+        obtener: r => r.fecha_infraccion
+          ? new Date(r.fecha_infraccion).toLocaleDateString("es-MX")
+          : "—"
+      }
+    ], multas);
+
+    ocultarMensaje();
+
+  } catch (error) {
+    console.error("Error al cargar el panel administrativo:", error);
+
+    mostrarError(
+      "No se pudo cargar la información. Revisa la conexión y los permisos de Supabase."
+    );
+  }
+}
+
+// ==========================================
+// CERRAR SESIÓN
+// ==========================================
+
+botonCerrarSesion.addEventListener("click", async function() {
+  if (!clienteSupabase || botonCerrarSesion.disabled) {
+    return;
+  }
+
+  botonCerrarSesion.disabled = true;
+  botonCerrarSesion.textContent = "Cerrando sesión...";
+
+  try {
+    const { error } = await clienteSupabase.auth.signOut();
+
+    if (error) {
+      throw error;
+    }
+
+    window.location.replace("admin-login.html");
+
+  } catch (error) {
+    console.error("Error al cerrar sesión:", error);
+
+    alert("No se pudo cerrar la sesión. Intenta nuevamente.");
+
+    botonCerrarSesion.disabled = false;
+    botonCerrarSesion.textContent = "Cerrar sesión";
+  }
+});
+
+cargarPanel();
+</script>
+
+</body>
+</html>

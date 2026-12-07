@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de usuarios | CECyTO Vial</title>
+
+<style>
+:root {
+  --marino:#101f32;
+  --azul:#087fce;
+  --azul2:#003b75;
+  --turquesa:#40e0d0;
+  --fondo:#f2f7fc;
+  --borde:#dce7f0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--fondo);color:#263747}
+header{
+  background:var(--marino);color:white;padding:14px 5%;
+  display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap
+}
+.marca{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:bold}
+.marca img{width:48px;height:48px;object-fit:contain;border-radius:50%;background:white}
+.marca span{color:var(--turquesa)}
+.boton{
+  padding:10px 14px;border:0;border-radius:7px;background:var(--azul);
+  color:white;font-weight:bold;font-size:13px;cursor:pointer;text-decoration:none
+}
+.boton:hover{background:#0067ad}
+.gris{background:#64778a}
+.gris:hover{background:#4c5f72}
+.contenedor{width:min(1100px,94%);margin:30px auto}
+.regresar{display:inline-block;margin-bottom:20px;color:var(--azul);text-decoration:none;font-weight:bold}
+.encabezado{margin-bottom:25px}
+.encabezado h1{color:var(--azul2);font-size:28px;margin-bottom:7px}
+.encabezado p{color:#718397;font-size:14px}
+.tarjeta{
+  padding:25px;margin-bottom:23px;background:white;border:1px solid var(--borde);
+  border-radius:13px;box-shadow:0 4px 18px #173c5b09
+}
+.tarjeta h2{margin-bottom:18px;color:var(--azul2);font-size:20px}
+.resumen{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:23px
+}
+.estadistica{
+  padding:20px;background:white;border:1px solid var(--borde);border-radius:12px
+}
+.estadistica strong{display:block;font-size:28px;color:var(--azul)}
+.estadistica span{font-size:13px;color:#718397}
+.campo{display:flex;flex-direction:column;gap:7px;margin-bottom:15px}
+label{font-size:13px;font-weight:bold;color:#344c60}
+input{
+  width:100%;padding:12px;border:1px solid #cbd9e6;border-radius:8px;
+  outline:none;font:inherit;font-size:14px;background:white
+}
+input:focus{border-color:var(--azul);box-shadow:0 0 0 3px #087fce20}
+.formulario{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.completo{grid-column:1/-1}
+.acciones{display:flex;gap:10px;flex-wrap:wrap}
+.mensaje{display:none;padding:13px;margin-bottom:18px;border-radius:8px;font-size:14px}
+.mensaje.visible{display:block}
+.mensaje.error{background:#ffe8e8;color:#a32626}
+.mensaje.exito{background:#e1f6e9;color:#17643c}
+.tabla-contenedor{width:100%;overflow-x:auto}
+table{width:100%;min-width:750px;border-collapse:collapse}
+th,td{padding:13px 11px;border-bottom:1px solid var(--borde);text-align:left;font-size:13px}
+th{background:#eaf5fc;color:var(--azul2)}
+.usuario{font-weight:bold;color:var(--azul2)}
+.acciones-tabla{display:flex;gap:6px;flex-wrap:wrap}
+.acciones-tabla .boton{font-size:11px;padding:8px}
+.vacio{padding:20px;background:#f3f8fc;border-radius:8px;color:#718397;text-align:center}
+.nota{font-size:12px;color:#718397;margin-top:7px}
+@media(max-width:600px){
+  .formulario,.resumen{grid-template-columns:1fr}
+  .completo{grid-column:auto}
+  .tarjeta{padding:18px}
+  .encabezado h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="marca">
+    <img src="logo cecyto.jpeg" alt="Logo CECyTO Vial">
+    <div>CECyTO <span>Vial</span></div>
+  </div>
+  <a href="admin-panel.html" class="boton">Volver al panel</a>
+</header>
+
+<main class="contenedor">
+
+  <a href="admin-panel.html" class="regresar">← Regresar a administración</a>
+
+  <section class="encabezado">
+    <h1>Gestión de usuarios</h1>
+    <p>Consulta y actualiza la información de las cuentas registradas.</p>
+  </section>
+
+  <div id="mensaje" class="mensaje" role="status"></div>
+
+  <section class="resumen">
+    <div class="estadistica">
+      <strong id="totalUsuarios">0</strong>
+      <span>Usuarios registrados</span>
+    </div>
+    <div class="estadistica">
+      <strong id="totalAdministradores">0</strong>
+      <span>Administradores</span>
+    </div>
+  </section>
+
+  <section class="tarjeta" id="seccionEdicion" hidden>
+    <h2>Editar información del usuario</h2>
+
+    <form id="formulario" class="formulario">
+
+      <div class="campo">
+        <label for="nombre">Nombre completo</label>
+        <input id="nombre" type="text" maxlength="150" required>
+      </div>
+
+      <div class="campo">
+        <label for="username">Nombre de usuario</label>
+        <input id="username" type="text" maxlength="30" required>
+      </div>
+
+      <div class="campo completo">
+        <label for="correo">Correo de contacto</label>
+        <input id="correo" type="email" maxlength="200" placeholder="correo@ejemplo.com">
+      </div>
+
+      <div class="acciones completo">
+        <button type="submit" class="boton" id="guardar">Guardar cambios</button>
+        <button type="button" class="boton gris" id="cancelar">Cancelar</button>
+      </div>
+
+      <p class="nota completo">
+        Esta edición modifica los datos del perfil, pero no cambia el correo interno
+        de acceso ni la contraseña de la cuenta.
+      </p>
+
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Cuentas registradas</h2>
+
+    <div class="campo">
+      <label for="busqueda">Buscar usuario</label>
+      <input id="busqueda" type="search" placeholder="Escribe un nombre o usuario...">
+    </div>
+
+    <div id="contenedorTabla">
+      <p class="vacio">Cargando usuarios...</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+const supabase = window.cecytoSupabase;
+
+const mensaje = document.getElementById("mensaje");
+const contenedorTabla = document.getElementById("contenedorTabla");
+const totalUsuarios = document.getElementById("totalUsuarios");
+const totalAdministradores = document.getElementById("totalAdministradores");
+
+const seccionEdicion = document.getElementById("seccionEdicion");
+const formulario = document.getElementById("formulario");
+const nombre = document.getElementById("nombre");
+const username = document.getElementById("username");
+const correo = document.getElementById("correo");
+const guardar = document.getElementById("guardar");
+const cancelar = document.getElementById("cancelar");
+const busqueda = document.getElementById("busqueda");
+
+let perfiles = [];
+let usuarioEditando = null;
+
+function mostrarMensaje(texto, tipo) {
+  mensaje.textContent = texto;
+  mensaje.className = "mensaje visible " + tipo;
+}
+
+function ocultarMensaje() {
+  mensaje.textContent = "";
+  mensaje.className = "mensaje";
+}
+
+async function verificarAdministrador() {
+  if (!supabase) throw new Error("No se pudo conectar con Supabase.");
+
+  const { data, error } = await supabase.auth.getUser();
+
+  if (error || !data.user) {
+    window.location.replace("admin-login.html");
+    return false;
+  }
+
+  const { data: perfil, error: errorPerfil } = await supabase
+    .from("perfiles")
+    .select("rol")
+    .eq("id", data.user.id)
+    .single();
+
+  if (errorPerfil || !perfil || perfil.rol !== "administrador") {
+    await supabase.auth.signOut();
+    window.location.replace("admin-login.html");
+    return false;
+  }
+
+  return true;
+}
+
+async function cargarPerfiles() {
+  const { data, error } = await supabase
+    .from("perfiles")
+    .select("id, nombre_completo, username, correo_contacto, rol, fecha_registro")
+    .order("fecha_registro", { ascending: false });
+
+  if (error) throw error;
+
+  perfiles = data || [];
+
+  totalUsuarios.textContent =
+    perfiles.filter(p => p.rol === "usuario").length;
+
+  totalAdministradores.textContent =
+    perfiles.filter(p => p.rol === "administrador").length;
+
+  dibujarTabla();
+}
+
+function celda(texto) {
+  const td = document.createElement("td");
+  td.textContent = texto || "—";
+  return td;
+}
+
+function dibujarTabla() {
+  contenedorTabla.replaceChildren();
+
+  const termino = busqueda.value.trim().toLowerCase();
+
+  const filtrados = perfiles.filter(p => {
+    const texto = [
+      p.nombre_completo,
+      p.username,
+      p.correo_contacto,
+      p.rol
+    ].join(" ").toLowerCase();
+
+    return texto.includes(termino);
+  });
+
+  if (filtrados.length === 0) {
+    const vacio = document.createElement("p");
+    vacio.className = "vacio";
+    vacio.textContent = "No se encontraron cuentas.";
+    contenedorTabla.appendChild(vacio);
+    return;
+  }
+
+  const tabla = document.createElement("table");
+  const thead = document.createElement("thead");
+  const filaTitulo = document.createElement("tr");
+
+  ["Nombre completo", "Usuario", "Correo de contacto", "Rol", "Registro", "Acciones"]
+    .forEach(t => {
+      const th = document.createElement("th");
+      th.textContent = t;
+      filaTitulo.appendChild(th);
+    });
+
+  thead.appendChild(filaTitulo);
+
+  const tbody = document.createElement("tbody");
+
+  filtrados.forEach(p => {
+    const fila = document.createElement("tr");
+
+    const tdNombre = celda(p.nombre_completo);
+    tdNombre.className = "usuario";
+    fila.appendChild(tdNombre);
+
+    fila.appendChild(celda("@" + (p.username || "")));
+    fila.appendChild(celda(p.correo_contacto));
+    fila.appendChild(celda(p.rol === "administrador" ? "Administrador" : "Usuario"));
+
+    const fechaRegistro = p.fecha_registro
+      ? new Date(p.fecha_registro).toLocaleDateString("es-MX")
+      : "—";
+
+    fila.appendChild(celda(fechaRegistro));
+
+    const tdAcciones = document.createElement("td");
+
+    if (p.rol === "usuario") {
+      const editar = document.createElement("button");
+      editar.type = "button";
+      editar.className = "boton";
+      editar.textContent = "Editar";
+      editar.addEventListener("click", () => editarPerfil(p));
+      tdAcciones.appendChild(editar);
+    } else {
+      tdAcciones.textContent = "Cuenta administrativa";
+    }
+
+    fila.appendChild(tdAcciones);
+    tbody.appendChild(fila);
+  });
+
+  tabla.append(thead, tbody);
+
+  const envoltura = document.createElement("div");
+  envoltura.className = "tabla-contenedor";
+  envoltura.appendChild(tabla);
+
+  contenedorTabla.appendChild(envoltura);
+}
+
+function editarPerfil(perfil) {
+  usuarioEditando = perfil.id;
+
+  nombre.value = perfil.nombre_completo || "";
+  username.value = perfil.username || "";
+  correo.value = perfil.correo_contacto || "";
+
+  seccionEdicion.hidden = false;
+  ocultarMensaje();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function cerrarEdicion() {
+  formulario.reset();
+  usuarioEditando = null;
+  seccionEdicion.hidden = true;
+}
+
+formulario.addEventListener("submit", async event => {
+  event.preventDefault();
+  ocultarMensaje();
+
+  if (!usuarioEditando) return;
+
+  const nombreLimpio = nombre.value.trim();
+  const usuarioLimpio = username.value.trim().toLowerCase();
+  const correoLimpio = correo.value.trim();
+
+  if (!nombreLimpio || !/^[a-z0-9_]{3,30}$/.test(usuarioLimpio)) {
+    mostrarMensaje(
+      "El nombre es obligatorio y el usuario debe tener entre 3 y 30 caracteres: letras, números o guion bajo.",
+      "error"
+    );
+    return;
+  }
+
+  guardar.disabled = true;
+  guardar.textContent = "Guardando...";
+
+  try {
+    const { error } = await supabase
+      .from("perfiles")
+      .update({
+        nombre_completo: nombreLimpio,
+        username: usuarioLimpio,
+        correo_contacto: correoLimpio || null
+      })
+      .eq("id", usuarioEditando);
+
+    if (error) throw error;
+
+    mostrarMensaje("Los datos del usuario se actualizaron correctamente.", "exito");
+
+    cerrarEdicion();
+    await cargarPerfiles();
+
+  } catch (error) {
+    console.error(error);
+
+    mostrarMensaje(
+      "No se pudieron guardar los cambios. Comprueba que el nombre de usuario no esté ocupado.",
+      "error"
+    );
+
+  } finally {
+    guardar.disabled = false;
+    guardar.textContent = "Guardar cambios";
+  }
+});
+
+cancelar.addEventListener("click", cerrarEdicion);
+busqueda.addEventListener("input", dibujarTabla);
+
+async function iniciar() {
+  try {
+    const autorizado = await verificarAdministrador();
+    if (!autorizado) return;
+
+    await cargarPerfiles();
+
+  } catch (error) {
+    console.error(error);
+    mostrarMensaje(
+      "No se pudo cargar la información de usuarios. Revisa los permisos de Supabase.",
+      "error"
+    );
+  }
+}
+
+iniciar();
+</script>
+
+</body>
+</html>
